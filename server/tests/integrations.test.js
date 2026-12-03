@@ -207,10 +207,18 @@ test('mail reports acceptance only with a provider ID and never treats failure a
 });
 test('RSVP templates escape content and include the event wall time and zone for each status', () => {
   for (const status of ['going', 'maybe', 'declined']) {
-    const email = rsvpEmail(event, { ...input, status }, 'https://planora.example/invite/party');
+    const email = rsvpEmail(event, { ...input, status }, 'https://planora.example/rsvp/confirmation#abc');
+    assert.equal(email.subject, 'Your RSVP confirmation — ' + event.title);
+    assert.ok(email.text.includes('Hi ' + input.name + ','));
+    assert.ok(email.text.includes('Event: ' + event.title));
+    assert.match(email.text, /Monday, May 24, 2027/);
+    const expected = { going: "You're on the guest list!", maybe: 'We hope you can join us!',
+      declined: "We'll miss you!" }[status];
+    assert.ok(email.text.includes(expected));
+    assert.equal(email.text.includes("You're on the guest list!"), status === 'going');
     assert.ok(email.html.includes('&lt;Alex&gt;'));
     assert.ok(!email.html.includes('<Garden & Party>'));
-    assert.match(email.text, /16:30 \(Asia\/Phnom_Penh\)/);
+    assert.match(email.text, /4:30 PM \(Asia\/Phnom_Penh\)/);
     assert.match(email.text, /Rose Garden/);
     assert.equal(email.text.includes('Guests: 2'), status === 'going');
   }

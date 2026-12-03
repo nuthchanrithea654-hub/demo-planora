@@ -332,7 +332,8 @@ test('emailed receipts read only the matching saved guest, until expiry or revoc
     assert.equal(url.origin, config.publicAppUrl);
     assert.equal(url.pathname, '/rsvp/confirmation');
     assert.ok(mail.html.includes('href="' + url.href + '"'));
-    assert.ok(mail.text.includes(config.publicAppUrl + '/invite/receipt-party'));
+    for (const part of [mail.text, mail.html]) assert.doesNotMatch(part, /view event invitation|\/invite\//i);
+    assert.equal(mail.html.match(/<a\s/gi)?.length, 1);
     const token = url.hash.slice(1);
     const row = await RSVP.findOne({ email: guest.email }).select('+confirmationHash');
     assert.equal(row.confirmationHash, createHash('sha256').update(token).digest('hex'));

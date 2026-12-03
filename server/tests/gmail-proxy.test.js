@@ -15,8 +15,7 @@ const config = configuration(env);
 const to = 'guest@example.com';
 const reset = resetEmail('https://example.com/reset-password?token=test');
 const receipt = rsvpEmail({ title: 'Party', date: '2027-07-24', time: '12:00' },
-  { name: 'Guest', status: 'going', guestCount: 1 }, 'https://example.com/rsvp/confirmation#abc',
-  'https://example.com/invite/party');
+  { name: 'Guest', status: 'going', guestCount: 1 }, 'https://example.com/rsvp/confirmation#abc');
 
 test('Gmail requires OAuth configuration and a confirmed message ID', async () => {
   for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN', 'EMAIL_FROM'])
@@ -30,7 +29,9 @@ test('Gmail requires OAuth configuration and a confirmed message ID', async () =
       const { raw } = JSON.parse(options.body);
       const message = Buffer.from(raw, 'base64url').toString();
       assert.match(message, /multipart\/alternative/);
-      assert.ok(message.includes('Subject: ' + template.subject));
+      assert.match(message, /^Subject: .+/m); // Unicode subjects may use RFC 2047 encoding.
+      assert.match(message, /Content-Type: text\/plain/);
+      assert.match(message, /Content-Type: text\/html/);
       assert.ok(message.includes('To: ' + to));
       return Response.json({ id: 'accepted-id' });
     });

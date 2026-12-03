@@ -86,10 +86,10 @@ test('SMTP RSVP templates preserve every response, timezone, guest count, and es
   for (const status of ['going', 'maybe', 'declined']) {
     const template = rsvpEmail({ title: '<Party>', date: '2027-05-24', time: '16:30',
       timezone: 'Asia/Phnom_Penh', location: 'Garden' },
-    { name: '<Guest>', status, guestCount: 2 }, 'https://demo-planora.vercel.app/invite/party');
+    { name: '<Guest>', status, guestCount: 2 }, 'https://demo-planora.vercel.app/rsvp/confirmation#abc');
     assert.match(template.html, /&lt;Guest&gt;/);
     assert.match(template.html, /&lt;Party&gt;/);
-    assert.match(template.text, /16:30 \(Asia\/Phnom_Penh\)/);
+    assert.match(template.text, /4:30 PM \(Asia\/Phnom_Penh\)/);
     assert.equal(template.text.includes('Guests: 2'), status === 'going');
     const result = await emailService(config, undefined, () => ({ close() {},
       sendMail: async () => ({ accepted: ['friend@example.com'], rejected: [], messageId: 'mock' }),

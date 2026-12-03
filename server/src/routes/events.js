@@ -222,7 +222,6 @@ export function publicRoutes(config = {}) {
               confirmedEvent,
               response,
               appLink(config, '/rsvp/confirmation#' + token),
-              appLink(config, '/invite/' + encodeURIComponent(confirmedEvent.slug)),
             ),
             'rsvp/' + response.id,
           );
