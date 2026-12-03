@@ -1,4 +1,5 @@
 import { validEmailFrom, emailAddress } from '../services/email.js';
+import { isIP } from 'node:net';
 export function configuration(source = process.env) {
   for (const key of ['MONGODB_URI', 'CLIENT_URL', 'JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'])
     if (!source[key]) throw new Error(`Missing required environment variable: ${key}`);
@@ -31,8 +32,20 @@ export function configuration(source = process.env) {
   const emailKey = (source.EMAIL_PROVIDER_API_KEY || '').trim();
   const emailFrom = (source.EMAIL_FROM || '').trim();
   const emailProvider = (source.EMAIL_PROVIDER || 'resend').trim().toLowerCase();
-  if (!['smtp', 'resend'].includes(emailProvider))
-    throw new Error('EMAIL_PROVIDER must be smtp or resend');
+  if (!['smtp', 'resend', 'gmail-api'].includes(emailProvider))
+    throw new Error('EMAIL_PROVIDER must be gmail-api, smtp or resend');
+  if (emailProvider === 'gmail-api') {
+    for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN', 'EMAIL_FROM'])
+      if (!source[key]?.trim()) throw new Error(`Missing required environment variable: ${key}`);
+  }
+  const trustedProxies = (source.TRUSTED_PROXY_CIDRS || '').split(',').map(s => s.trim()).filter(Boolean);
+  for (const entry of trustedProxies) {
+    const [address, prefix, ...extra] = entry.split('/');
+    const version = isIP(address);
+    if (!version || extra.length || (prefix !== undefined &&
+        (!/^[1-9]\d*$/.test(prefix) || Number(prefix) > (version === 4 ? 32 : 128))))
+      throw new Error('TRUSTED_PROXY_CIDRS must contain specific proxy IPs or nonzero CIDRs');
+  }
   if (emailProvider === 'resend' && Boolean(emailKey) !== Boolean(emailFrom))
     throw new Error('Set both EMAIL_PROVIDER_API_KEY and EMAIL_FROM');
   if (emailFrom && !validEmailFrom(emailFrom))
@@ -80,6 +93,10 @@ export function configuration(source = process.env) {
     throw new Error('Set all three CLOUDINARY credentials');
   return {
     emailProvider,
+    googleClientId: source.GOOGLE_CLIENT_ID?.trim(),
+    googleClientSecret: source.GOOGLE_CLIENT_SECRET?.trim(),
+    googleRefreshToken: source.GOOGLE_REFRESH_TOKEN?.trim(),
+    trustedProxies,
     ...smtp,
     emailKey,
     emailFrom,

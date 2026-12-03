@@ -10,8 +10,19 @@ import { authRoutes } from './routes/auth.js';
 import { eventRoutes, taskRoutes, publicRoutes, notificationRoutes } from './routes/events.js';
 import { parse, contactInput } from './validators/index.js';
 import { Contact } from './models/index.js';
+export function configureProxy(app, config) {
+  app.set('trust proxy', config.trustedProxies?.length ? config.trustedProxies : false);
+  app.use((req, _res, next) => {
+    // Express resolves XFF right-to-left. Never use RFC Forwarded as a second identity.
+    delete req.headers.forwarded;
+    if (!app.get('trust proxy fn')(req.socket.remoteAddress, 0))
+      delete req.headers['x-forwarded-for'];
+    next();
+  });
+}
 export function createApp(config) {
   const app = express();
+  configureProxy(app, config);
   app.disable('x-powered-by');
   app.use(helmet());
   app.use((req, res, next) => {

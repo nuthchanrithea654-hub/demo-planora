@@ -1,5 +1,6 @@
 import { fail } from '../middleware/auth.js';
 import { z } from 'zod';
+import { sendGmail } from './gmail.js';
 import nodemailer from 'nodemailer';
 import { createHash } from 'node:crypto';
 export const EMAIL_SEND_TIMEOUT_MS = 5000;
@@ -14,6 +15,8 @@ export function validEmailFrom(value) {
 }
 export const emailConfigured = (config) => {
   if (!validEmailFrom(config.emailFrom) || !config.publicAppUrl) return false;
+  if (config.emailProvider === 'gmail-api')
+    return Boolean(config.googleClientId && config.googleClientSecret && config.googleRefreshToken);
   if (config.emailProvider === 'smtp')
     return Boolean(config.smtpHost === 'smtp.gmail.com' && config.smtpPort === 465 &&
       config.smtpSecure === true && config.smtpUser && /^[a-z]{16}$/.test(config.smtpAppPassword || '') &&
@@ -41,6 +44,8 @@ export function emailService(config, transport = fetch, createSmtp = nodemailer.
   return {
     async send(to, template, key) {
       if (!emailConfigured(config)) return { status: 'unavailable', reason: 'configuration' };
+      if (config.emailProvider === 'gmail-api')
+        return sendGmail(config, to, template, key, EMAIL_SEND_TIMEOUT_MS, transport);
       if (config.emailProvider === 'smtp') {
         const controller = new AbortController();
         let timer, smtp;
