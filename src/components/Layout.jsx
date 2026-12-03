@@ -8,7 +8,9 @@ import {
   CalendarDays,
   CheckSquare,
   LayoutDashboard,
+  Moon,
   Sparkles,
+  Sun,
 } from 'lucide-react';
 
 export function Brand({ light = false }) {
@@ -24,6 +26,23 @@ export function Brand({ light = false }) {
   );
 }
 
+export function ThemeToggle() {
+  const { mode, toggleMode } = useTheme();
+  const dark = mode === 'dark';
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label="Dark mode"
+      aria-pressed={dark}
+      title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={toggleMode}
+    >
+      {dark ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
+    </button>
+  );
+}
+
 const nav = [
   { to: '/', text: 'Home' },
   { to: '/templates', text: 'Templates' },
@@ -35,6 +54,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { mode, toggleMode } = useTheme();
   const [authError, setAuthError] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
@@ -96,7 +116,7 @@ export function Header() {
         </nav>
         <div className="header-actions">
           {user ? (
-            <button
+            <button type="button"
               className="text-link header-workspace logout-button"
               onClick={async () => {
                 try {
@@ -116,7 +136,8 @@ export function Header() {
           <Link to="/create" className="btn btn-dark btn-small">
             Get started <ArrowRight size={16} />
           </Link>
-          <button
+          <ThemeToggle />
+          <button type="button"
             ref={toggleRef}
             aria-controls="mobile-navigation"
             className={`menu-button ${menuOpen ? 'is-open' : ''}`} 
@@ -136,16 +157,13 @@ export function Header() {
           id="mobile-navigation"
           className="mobile-menu"
           aria-label="Mobile navigation"
-          onClick={(event) => {
-            if (event.target.closest('a')) setMenuOpen(false);
-          }}
         >
           <Link to="/">Home</Link>
           <Link to="/templates">Explore templates</Link>
           <Link to="/features">Features</Link>
           <Link to="/contact">Contact us</Link>
           {user ? (
-            <button
+            <button type="button"
               className="mobile-logout"
               onClick={async () => {
                 try {
@@ -165,6 +183,17 @@ export function Header() {
           <Link to="/studio">My studio</Link>
           <Link to="/calendar">Calendar</Link>
           <Link to="/tasks">Tasks</Link>
+          <button
+            type="button"
+            className="mobile-theme-toggle"
+            aria-pressed={mode === 'dark'}
+            onClick={toggleMode}
+          >
+            <span>Dark mode</span>
+            <span aria-hidden="true">
+              {mode === 'dark' ? <Moon size={16} /> : <Sun size={16} />}
+            </span>
+          </button>
         </nav>
       </div>
       {authError && (
@@ -177,7 +206,13 @@ export function Header() {
 }
 
 export function Footer() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, mode, setMode } = useTheme();
+  // One appearance state: the footer picks an atmosphere, and Plum night is dark mode.
+  const chooseAtmosphere = (value) => {
+    if (value === 'dark') return setMode('dark');
+    setTheme(value);
+    setMode('light');
+  };
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
@@ -200,9 +235,13 @@ export function Footer() {
           © {new Date().getFullYear()} Planora · A student-built event planning concept{' '}
           <label className="theme-picker">
             Atmosphere{' '}
-            <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+            <select
+              value={mode === 'dark' ? 'dark' : theme}
+              onChange={(e) => chooseAtmosphere(e.target.value)}
+            >
               <option value="warm">Warm ivory</option>
               <option value="sage">Soft sage</option>
+              <option value="dark">Plum night (dark)</option>
             </select>
           </label>
         </div>

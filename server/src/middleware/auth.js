@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
-import mongoose from 'mongoose';
+export const isMongoId = value => typeof value === 'string' && /^[0-9a-f]{24}$/i.test(value);
 export function authentication(config) {
   return async (req, res, next) => {
     try {
@@ -10,10 +10,11 @@ export function authentication(config) {
         issuer: 'planora',
         audience: 'planora-client',
       });
+      if (!isMongoId(data.sub)) throw fail(401, 'Invalid subject.');
       const user = await User.findById(data.sub).select('authVersion');
       if (!user || (data.version || 0) !== (user.authVersion || 0))
         return res.status(401).json({ error: 'Session expired. Please sign in.' });
-      req.userId = data.sub;
+      req.userId = String(user._id);
       next();
     } catch {
       res.status(401).json({ error: 'Please sign in to continue.' });
@@ -21,9 +22,8 @@ export function authentication(config) {
   };
 }
 export function idParam(req, res, next) {
-  for (const key of ['id'])
-    if (req.params[key] && !mongoose.isObjectIdOrHexString(req.params[key]))
-      return res.status(400).json({ error: 'Invalid identifier.' });
+  if (!isMongoId(req.params.id)) return res.status(400).json({ error: 'Invalid identifier.' });
+  req.resourceId = req.params.id;
   next();
 }
 export const fail = (status, message) => Object.assign(new Error(message), { status });

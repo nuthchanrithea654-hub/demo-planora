@@ -72,7 +72,7 @@ export default function Home() {
                 <span className="mini-sparkle">
                   <Sparkles size={15} />
                 </span>
-                No design skills needed. Guests never need an account.
+                {' '}No design skills needed. Guests never need an account.
               </div>
             </div>
             <HeroMockup />

@@ -8,7 +8,9 @@ import { randomUUID, createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import { User, Session } from '../models/index.js';
 import { credentials, registration, parse } from '../validators/index.js';
-import { authentication, fail } from '../middleware/auth.js';
+import { authentication, fail, isMongoId } from '../middleware/auth.js';
+// Equal-cost comparison for unknown accounts; never assigned to a user.
+const dummyHash = bcrypt.hash(randomUUID(), 12);
 const hash = (v) => createHash('sha256').update(v).digest('hex');
 export function authRoutes(config) {
   const router = Router();
@@ -81,7 +83,7 @@ export function authRoutes(config) {
     const user = await User.findOne({ email: data.email }).select('+passwordHash');
     const valid = await bcrypt.compare(
       data.password,
-      user?.passwordHash || '$2b$12$C6UzMDM.H6dfI/f/IKcEe.5ZfHS9KuZLjN9/9AjnLEgzKXebXYyEa',
+      user?.passwordHash || await dummyHash,
     );
     if (!user || !valid) throw fail(401, 'Email or password is incorrect.');
     res.json({ data: await issue(user, res) });
@@ -95,6 +97,7 @@ export function authRoutes(config) {
         issuer: 'planora',
         audience: 'planora-client',
       });
+      if (!isMongoId(payload.sub)) throw fail(401, 'Invalid subject.');
     } catch {
       throw fail(401, 'Session expired. Please sign in.');
     }

@@ -58,7 +58,7 @@ export default function AuthPage({ register = false }) {
           <form onSubmit={submit}>
             {register && (
               <label className="field">
-                Your name
+                <span>Your name</span>
                 <input
                   autoComplete="name"
                   required
@@ -69,7 +69,7 @@ export default function AuthPage({ register = false }) {
               </label>
             )}
             <label className="field">
-              Email
+              <span>Email</span>
               <input
                 autoComplete="email"
                 type="email"
@@ -80,7 +80,7 @@ export default function AuthPage({ register = false }) {
               />
             </label>
             <label className="field">
-              Password
+              <span>Password</span>
               <input
                 autoComplete={register ? 'new-password' : 'current-password'}
                 type="password"
@@ -102,7 +102,7 @@ export default function AuthPage({ register = false }) {
                 {error}
               </p>
             )}
-            <button className="btn btn-dark btn-block" disabled={busy || !connected}>
+            <button type="submit" className="btn btn-dark btn-block" disabled={busy || !connected}>
               {busy && <LoaderCircle className="spin" size={16} />}{' '}
               {register ? 'Create account' : 'Sign in'}
             </button>

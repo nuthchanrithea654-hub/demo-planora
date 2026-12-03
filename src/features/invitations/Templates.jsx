@@ -33,7 +33,7 @@ export default function Templates() {
         <div className="template-toolbar">
           <div className="category-chips" aria-label="Filter templates">
             {categories.map((c) => (
-              <button
+              <button type="button"
                 key={c}
                 onClick={() => setCategory(c)}
                 className={`chip ${category === c ? 'chip-active' : ''}`}

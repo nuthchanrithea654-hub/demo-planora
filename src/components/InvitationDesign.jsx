@@ -24,7 +24,7 @@ export default function InvitationDesign({
         style={
           event.coverImage
             ? {
-                backgroundImage: `linear-gradient(0deg, rgba(12,12,20,.14), rgba(12,12,20,.04)), url(${event.coverImage})`,
+                backgroundImage: `linear-gradient(0deg, rgba(12,12,20,.14), rgba(12,12,20,.04)), url(${JSON.stringify(event.coverImage)})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }

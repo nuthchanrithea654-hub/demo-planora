@@ -65,7 +65,7 @@ export default function Studio() {
               notifications.map((n) => (
                 <article className={n.read ? 'notification-read' : ''} key={n.id}>
                   <Link to={`/studio/events/${n.eventId}`}>{n.message}</Link>
-                  <button
+                  <button type="button"
                     className="btn btn-outline btn-small"
                     onClick={() => markRead(n.id, !n.read)}
                   >

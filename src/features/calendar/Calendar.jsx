@@ -37,7 +37,7 @@ export default function Calendar() {
           <div>
             <p className="eyebrow">ALL THE IMPORTANT DATES</p>
             <h1>
-              Your calendar
+              Your calendar{' '}
               <span className="heading-spark">
                 {' '}
                 <SignatureStar />
@@ -60,10 +60,10 @@ export default function Calendar() {
                 }).format(month)}
               </h2>
               <div className="calendar-controls">
-                <button aria-label="Previous month" onClick={() => goMonth(-1)}>
+                <button type="button" aria-label="Previous month" onClick={() => goMonth(-1)}>
                   <ArrowLeft size={18} />
                 </button>
-                <button
+                <button type="button"
                   onClick={() => {
                     const d = new Date();
                     setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
@@ -72,7 +72,7 @@ export default function Calendar() {
                 >
                   Today
                 </button>
-                <button aria-label="Next month" onClick={() => goMonth(1)}>
+                <button type="button" aria-label="Next month" onClick={() => goMonth(1)}>
                   <ArrowRight size={18} />
                 </button>
               </div>
@@ -90,7 +90,7 @@ export default function Calendar() {
                   : '';
                 const onDate = monthEvents.filter((e) => e.date === date);
                 return (
-                  <button
+                  <button type="button"
                     key={i}
                     disabled={!valid}
                     onClick={() => setSelected(selected === date ? '' : date)}

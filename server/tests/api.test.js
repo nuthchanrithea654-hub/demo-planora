@@ -47,3 +47,38 @@ test('a revoked refresh token cannot be replayed',async()=>{mock.method(mongoose
 test('login succeeds only after checking the stored password hash',async()=>{const {default:bcrypt}=await import('bcryptjs');const passwordHash=await bcrypt.hash('a-strong-password',4);mock.method(User,'findOne',()=>query({_id:owner,name:'Alex',email:'alex@example.com',passwordHash}));mock.method(Session,'create',async values=>values);const app=createApp(config);await request(app).post('/api/auth/login').set('Origin',config.origin).send({email:'alex@example.com',password:'wrong-but-long-enough'}).expect(401);const result=await request(app).post('/api/auth/login').set('Origin',config.origin).send({email:'alex@example.com',password:'a-strong-password'}).expect(200);assert.equal(result.body.data.user.name,'Alex');assert.equal(result.body.data.user.passwordHash,undefined);});
 test('unpublished and missing public events return 404',async()=>{let filter;mock.method(Event,'findOne',value=>{filter=value;return query(null);});await request(createApp(config)).get('/api/public/events/missing').expect(404);assert.equal(filter.published,true);});
 test('authorized task update persists completion and deletion',async()=>{let saved=false,removed=false;const task={eventId:id,title:'Original',done:false,save:async()=>{saved=true;},deleteOne:async()=>{removed=true;}};mock.method(Task,'findById',async()=>task);mock.method(Event,'findOne',async()=>event);const app=createApp(config);await request(app).patch(`/api/tasks/${id}`).set('Authorization',authorization).send({title:'Book venue',done:true}).expect(200);assert.equal(saved,true);assert.equal(task.done,true);await request(app).delete(`/api/tasks/${id}`).set('Authorization',authorization).expect(204);assert.equal(removed,true);});
+
+test('structured values cannot become identifiers or query operands', async () => {
+  const app = createApp(config);
+  const objectValue = { $ne: null };
+  for (const field of ['coverImageId', 'capacity', 'coverImage']) {
+    assert.equal(eventInput.safeParse({ ...event, [field]: objectValue }).success, false);
+  }
+  assert.equal(rsvpInput.safeParse({ ...response, email: objectValue }).success, false);
+  await request(app).get('/api/events/not-an-id/rsvps').set('Authorization', authorization).expect(400);
+  for (const path of ['/tasks/not-an-id', '/notifications/not-an-id/read']) {
+    await request(app).patch('/api' + path).set('Authorization', authorization).expect(400);
+  }
+  await request(app).patch('/api/notifications/' + id + '/read').set('Authorization', authorization)
+    .send({ read: objectValue }).expect(400);
+});
+
+test('authenticated tokens require a scalar ObjectId subject before user lookup', async () => {
+  const lookup = User.findById.mock.callCount();
+  const malformed = jwt.sign({ sub: { unexpected: true } }, config.accessSecret,
+    { issuer: 'planora', audience: 'planora-client', expiresIn: '1m' });
+  await request(createApp(config)).get('/api/events').set('Authorization', 'Bearer ' + malformed).expect(401);
+  assert.equal(User.findById.mock.callCount(), lookup);
+});
+
+test('draft restore keeps editable data only and demo storage validates records', async () => {
+  const { restoreDraft, demoState } = await import('../../src/utils/storedEvents.js');
+  assert.deepEqual(restoreDraft(null), {});
+  assert.deepEqual(restoreDraft({ title: 'My draft', capacity: '20', id: owner, published: true,
+    coverImage: 'javascript:void(0)', coverPreview: 'untrusted', rsvpSettings: [] }),
+  { title: 'My draft', capacity: '20' });
+  const state = { events: [event], rsvps: [], tasks: [] };
+  assert.ok(demoState.safeParse(state).success);
+  assert.equal(demoState.safeParse({ ...state, tasks: [null] }).success, false);
+  assert.equal(demoState.safeParse({ ...state, events: [{ ...event, slug: '../private' }] }).success, false);
+});

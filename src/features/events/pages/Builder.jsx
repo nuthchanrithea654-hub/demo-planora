@@ -1,4 +1,5 @@
 import CoverImageField from '../../../components/CoverImageField';
+import { restoreDraft } from '../../../utils/storedEvents';
 import SignatureStar from '../../../components/SignatureStar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -40,7 +41,7 @@ const base = {
 
 function readDraft() {
   try {
-    return JSON.parse(localStorage.getItem('planora:draft')) || {};
+    return restoreDraft(JSON.parse(localStorage.getItem('planora:draft')));
   } catch {
     return {};
   }
@@ -312,7 +313,7 @@ export default function Builder() {
                 )}
               </label>
               <label className="field">
-                RSVP deadline (UTC, optional)
+                <span>RSVP deadline (UTC, optional)</span>
                 <input
                   type="datetime-local"
                   value={form.rsvpDeadline?.slice(0, 16) || ''}
@@ -390,7 +391,7 @@ export default function Builder() {
                 <h2>Give it character</h2>
                 <p>Choose the mood, cover design, and finishing touches.</p>
               </div>
-              <label className="field">Invitation style</label>
+              <p className="field">Invitation style</p>
               <div className="theme-choices">
                 {templates.map((t) => (
                   <button
@@ -407,7 +408,7 @@ export default function Builder() {
                   </button>
                 ))}
               </div>
-              <label className="field">Accent color</label>
+              <p className="field">Accent color</p>
               <div className="palette-choices">
                 {[theme.accent, '#b36e8b', '#da7955', '#718e71', '#456f82', '#62568b'].map(
                   (color, i) => (
@@ -432,7 +433,7 @@ export default function Builder() {
                   />
                 </label>
               </div>
-              <label className="field">Cover artwork</label>
+              <p className="field">Cover artwork</p>
               <div className="cover-choices">
                 {['default', 'arches', 'soft', 'graphic'].map((c) => (
                   <button
@@ -513,6 +514,7 @@ export default function Builder() {
                   </span>
                   <input
                     type="checkbox"
+                    aria-label={opt.name}
                     checked={!!form.rsvpSettings[opt.key]}
                     onChange={() => toggleOption(opt.key)}
                   />
@@ -578,7 +580,7 @@ export default function Builder() {
           <div className="preview-topline">
             <strong>Invitation preview</strong>
             <div className="preview-switch">
-              <button
+              <button type="button"
                 aria-label="Desktop preview"
                 aria-pressed={previewMode === 'desktop'}
                 className={previewMode === 'desktop' ? 'active' : ''}
@@ -586,7 +588,7 @@ export default function Builder() {
               >
                 <Monitor size={17} />
               </button>
-              <button
+              <button type="button"
                 aria-label="Mobile preview"
                 aria-pressed={previewMode === 'mobile'}
                 className={previewMode === 'mobile' ? 'active' : ''}

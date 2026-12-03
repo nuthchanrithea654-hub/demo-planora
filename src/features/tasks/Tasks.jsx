@@ -32,7 +32,7 @@ export default function Tasks() {
           <div>
             <p className="eyebrow">THE LITTLE THINGS ADD UP</p>
             <h1>
-              Planning checklist
+              Planning checklist{' '}
               <span className="heading-spark">
                 {' '}
                 <SignatureStar />
@@ -92,7 +92,7 @@ export default function Tasks() {
                           <small>{e?.title || 'Unknown event'}</small>
                         </span>
                       </label>
-                      <button
+                      <button type="button"
                         className="icon-button"
                         aria-label={`Remove ${task.title}`}
                         onClick={() => removeTask(task.id)}

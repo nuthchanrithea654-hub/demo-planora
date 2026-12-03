@@ -10,7 +10,7 @@ import nodemailer from 'nodemailer';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
-import { User, Session, Event, RSVP, Notification, CoverUpload } from '../src/models/index.js';
+import { User, Session, Event, RSVP, Task, Notification, CoverUpload } from '../src/models/index.js';
 
 // Always create a fresh local replica set. Never read MONGODB_URI or connect to Atlas.
 let replica;
@@ -38,7 +38,7 @@ before(async () => {
     replica.getUri(`planora_recovery_test_${randomUUID().replaceAll('-', '')}`),
   );
   await Promise.all(
-    [User, Session, Event, RSVP, Notification, CoverUpload].map((model) => model.init()),
+    [User, Session, Event, RSVP, Task, Notification, CoverUpload].map((model) => model.init()),
   );
 });
 after(async () => {
@@ -47,7 +47,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await Promise.all(
-    [User, Session, Event, RSVP, Notification, CoverUpload].map((model) => model.deleteMany({})),
+    [User, Session, Event, RSVP, Task, Notification, CoverUpload].map((model) => model.deleteMany({})),
   );
   mails = [];
   mock.method(nodemailer, 'createTransport', () => ({
@@ -353,4 +353,23 @@ test('emailed receipts read only the matching saved guest, until expiry or revoc
   assert.equal(await RSVP.countDocuments(), 3);
   assert.equal(mails.length, 3);
   await request(app).get('/api/public/events/receipt-party').expect(200);
+});
+
+test('organizer credentials do not grant access to another organizer’s records', async () => {
+  const app = createApp(config);
+  const account = await post(app, 'register', { name: 'Organizer', email, password: original }).expect(201);
+  const authorization = 'Bearer ' + account.body.data.accessToken;
+  const organizerId = new mongoose.Types.ObjectId();
+  const event = await Event.create({ organizerId, title: 'Private event', slug: 'private-event' });
+  const task = await Task.create({ eventId: event._id, title: 'Private task', done: false });
+  const note = await Notification.create({ eventId: event._id, organizerId, message: 'Private notification', read: false });
+  for (const suffix of ['', '/tasks', '/rsvps']) {
+    await request(app).get('/api/events/' + event.id + suffix).set('Authorization', authorization).expect(404);
+  }
+  await request(app).patch('/api/tasks/' + task.id).set('Authorization', authorization)
+    .send({ title: 'Changed' }).expect(404);
+  await request(app).patch('/api/notifications/' + note.id + '/read').set('Authorization', authorization)
+    .send({ read: true }).expect(404);
+  assert.equal((await Task.findById(task.id)).title, 'Private task');
+  assert.equal((await Notification.findById(note.id)).read, false);
 });

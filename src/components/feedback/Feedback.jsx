@@ -18,7 +18,7 @@ export function ErrorState({ message, onRetry }) {
     <main className="container loading-page" role="alert">
       <h1>A little interruption</h1>
       <p>{message}</p>
-      <button className="btn btn-dark" onClick={onRetry}>
+      <button type="button" className="btn btn-dark" onClick={onRetry}>
         Try again
       </button>
     </main>

@@ -1,4 +1,5 @@
-export const formatDate = (date, options = { month: 'short', day: 'numeric', year: 'numeric' }) => {
+const defaultDateFormat = { month: 'short', day: 'numeric', year: 'numeric' };
+export const formatDate = (date, options = defaultDateFormat) => {
   if (!date) return 'Date TBD';
   const parts = String(date).split('-').map(Number);
   if (parts.length === 3 && parts.every(Number.isFinite)) {
@@ -28,4 +29,4 @@ export const slugify = (input) =>
 export const randomId = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
-    : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    : Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');

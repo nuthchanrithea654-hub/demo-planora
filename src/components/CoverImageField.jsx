@@ -103,7 +103,7 @@ export default function CoverImageField({ value, onChange, onBusyChange, onPrevi
         </button>
       )}
       <label className="field">
-        Cover image URL (HTTPS, optional)
+        <span>Cover image URL (HTTPS, optional)</span>
         <input
           type="url"
           value={value}

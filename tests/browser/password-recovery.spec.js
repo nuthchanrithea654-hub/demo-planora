@@ -49,3 +49,14 @@ test('failed reset displays error and never claims a password change', async ({ 
   await expect(page.getByRole('status')).toHaveCount(0);
   await expect(page).toHaveURL(`${origin}/reset-password?token=${raw}`);
 });
+
+test('untrusted theme storage is normalized and login requires an explicit submit', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('planora:theme', '{"url":"untrusted"}'));
+  await page.route('**/api/auth/refresh', route => route.fulfill({ status: 401, json: { error: 'Signed out' } }));
+  await page.goto(origin + '/login');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toHaveAttribute('type', 'submit');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'warm');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('planora:theme'))).toBe('"warm"');
+  await page.goto(origin + '/forgot-password');
+  await expect(page.getByRole('button', { name: 'Request reset link' })).toHaveAttribute('type', 'submit');
+});

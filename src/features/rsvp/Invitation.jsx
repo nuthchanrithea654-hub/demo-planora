@@ -60,7 +60,7 @@ export default function Invitation() {
     }
     const email = values.email.trim();
     const name = values.name.trim();
-    if (!name || !/^\S+@\S+\.\S+$/.test(email)) {
+    if (!name || email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
       setError('Please add your name and a valid email address.');
       return;
     }

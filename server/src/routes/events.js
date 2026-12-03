@@ -8,7 +8,7 @@ const confirmationHash = (token) => createHash('sha256').update(token).digest('h
 import { Event, RSVP, Task, Notification, CoverUpload } from '../models/index.js';
 import { eventInput, rsvpInput, taskInput, parse } from '../validators/index.js';
 import { authentication, idParam, fail } from '../middleware/auth.js';
-const owned = async (req, id = req.params.id) => {
+const owned = async (req, id = req.resourceId) => {
   const event = await Event.findOne({ _id: id, organizerId: req.userId });
   if (!event) throw fail(404, 'Event not found.');
   return event;
@@ -32,7 +32,7 @@ async function coverData(req, data) {
 export function eventRoutes(config) {
   const router = Router();
   router.use(authentication(config));
-  router.param('id', (req, res, next) => idParam(req, res, next));
+  router.param('id', idParam);
   router.get('/', async (req, res) =>
     res.json({
       data: await Event.find({ organizerId: req.userId }).sort({ createdAt: -1 }).limit(500),
@@ -48,7 +48,7 @@ export function eventRoutes(config) {
   router.patch('/:id', async (req, res) => {
     const data = await coverData(req, parse(eventInput, req.body));
     const event = await Event.findOneAndUpdate(
-      { _id: req.params.id, organizerId: req.userId, attending: { $lte: data.capacity } },
+      { _id: req.resourceId, organizerId: req.userId, attending: { $lte: data.capacity } },
       { $set: data },
       { new: true },
     );
@@ -58,7 +58,7 @@ export function eventRoutes(config) {
   router.delete('/:id', async (req, res) => {
     await mongoose.connection.transaction(async (session) => {
       const event = await Event.findOneAndDelete(
-        { _id: req.params.id, organizerId: req.userId },
+        { _id: req.resourceId, organizerId: req.userId },
         { session },
       );
       if (!event) throw fail(404, 'Event not found.');
@@ -71,27 +71,27 @@ export function eventRoutes(config) {
   router.get('/:id/rsvps', async (req, res) => {
     await owned(req);
     res.json({
-      data: await RSVP.find({ eventId: req.params.id }).sort({ createdAt: -1 }).limit(5000),
+      data: await RSVP.find({ eventId: req.resourceId }).sort({ createdAt: -1 }).limit(5000),
     });
   });
   router.get('/:id/tasks', async (req, res) => {
     await owned(req);
-    res.json({ data: await Task.find({ eventId: req.params.id }).limit(1000) });
+    res.json({ data: await Task.find({ eventId: req.resourceId }).limit(1000) });
   });
   router.post('/:id/tasks', async (req, res) => {
     await owned(req);
     res
       .status(201)
-      .json({ data: await Task.create({ ...parse(taskInput, req.body), eventId: req.params.id }) });
+      .json({ data: await Task.create({ ...parse(taskInput, req.body), eventId: req.resourceId }) });
   });
   return router;
 }
 export function taskRoutes(config) {
   const router = Router();
   router.use(authentication(config));
-  router.param('id', (req, res, next) => idParam(req, res, next));
+  router.param('id', idParam);
   router.use('/:id', async (req, res, next) => {
-    req.task = await Task.findById(req.params.id);
+    req.task = await Task.findById(req.resourceId);
     if (!req.task) throw fail(404, 'Task not found.');
     await owned(req, req.task.eventId);
     next();
@@ -253,16 +253,16 @@ export function publicRoutes(config = {}) {
 export function notificationRoutes(config) {
   const router = Router();
   router.use(authentication(config));
-  router.param('id', (req, res, next) => idParam(req, res, next));
+  router.param('id', idParam);
   router.get('/', async (req, res) =>
     res.json({
       data: await Notification.find({ organizerId: req.userId }).sort({ createdAt: -1 }).limit(100),
     }),
   );
   router.patch('/:id/read', async (req, res) => {
-    if (typeof req.body.read !== 'boolean') throw fail(400, 'read must be a boolean.');
+    if (typeof req.body?.read !== 'boolean') throw fail(400, 'read must be a boolean.');
     const item = await Notification.findOneAndUpdate(
-      { _id: req.params.id, organizerId: req.userId },
+      { _id: req.resourceId, organizerId: req.userId },
       { $set: { read: req.body.read } },
       { new: true },
     );

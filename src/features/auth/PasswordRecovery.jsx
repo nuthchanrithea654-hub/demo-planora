@@ -37,7 +37,7 @@ export default function PasswordRecovery({ reset = false }) {
       }
     } catch (e) {
       if (e.status === 429) {
-        const seconds = /^\d+$/.test(e.retryAfter || '') ? Number(e.retryAfter) : NaN;
+        const seconds = /^\d+$/.test(e.retryAfter || '') ? Number(e.retryAfter) : Number.NaN;
         const until = Date.parse(e.retryAfter || '');
         const wait = Number.isFinite(seconds) ? seconds : (until - Date.now()) / 1000;
         setError(Number.isFinite(wait) && wait > 0
@@ -51,7 +51,7 @@ export default function PasswordRecovery({ reset = false }) {
     }
   };
   return (
-    <main className="subpage">
+    <main className="subpage recovery-page">
       <section className="container detail-box recovery-card">
         <p className="eyebrow">YOUR PLANORA ACCOUNT</p>
         <h1>{reset ? 'Choose a new password' : 'Forgot your password?'}</h1>
@@ -68,7 +68,7 @@ export default function PasswordRecovery({ reset = false }) {
                   </p>
                 )}
                 <label className="field">
-                  New password
+                  <span>New password</span>
                   <input
                     type="password"
                     autoComplete="new-password"
@@ -81,7 +81,7 @@ export default function PasswordRecovery({ reset = false }) {
                   <small>Use 12–72 characters.</small>
                 </label>
                 <label className="field">
-                  Confirm password
+                  <span>Confirm password</span>
                   <input
                     type="password"
                     autoComplete="new-password"
@@ -95,7 +95,7 @@ export default function PasswordRecovery({ reset = false }) {
               </>
             ) : (
               <label className="field">
-                Email address
+                <span>Email address</span>
                 <input
                   type="email"
                   autoComplete="email"
@@ -112,7 +112,7 @@ export default function PasswordRecovery({ reset = false }) {
               </p>
             )}
             {!connected && <p className="notice">Password recovery requires a connected API.</p>}
-            <button
+            <button type="submit"
               className="btn btn-dark"
               disabled={busy || !connected || (reset && !validToken)}
             >
@@ -121,8 +121,8 @@ export default function PasswordRecovery({ reset = false }) {
             </button>
           </form>
         )}
-        <p>
-          <Link className="underline-link" to="/login">
+        <p className="recovery-back">
+          <Link to="/login">
             Back to sign in
           </Link>
         </p>

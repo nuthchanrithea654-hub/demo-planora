@@ -48,7 +48,7 @@ export default function Contact() {
             <div role="status">
               <h2>Thank you for reaching out.</h2>
               <p>Your message has been securely saved for the team.</p>
-              <button
+              <button type="button"
                 className="btn btn-outline"
                 onClick={() => {
                   setSent(false);
@@ -83,7 +83,7 @@ export default function Contact() {
                 </label>
               ))}
               <label className="field">
-                Message
+                <span>Message</span>
                 <textarea
                   required
                   rows={4}
@@ -93,7 +93,7 @@ export default function Contact() {
                 />
               </label>
               <label className="honeypot" aria-hidden="true">
-                Website
+                <span>Website</span>
                 <input
                   tabIndex={-1}
                   autoComplete="off"
@@ -106,7 +106,7 @@ export default function Contact() {
                   {error}
                 </p>
               )}
-              <button disabled={busy || !connected} className="btn btn-dark">
+              <button type="submit" disabled={busy || !connected} className="btn btn-dark">
                 {busy && <LoaderCircle className="spin" size={16} />}Send message
               </button>
             </form>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
 import { randomId, slugify } from '../utils/format';
+import { demoState } from '../utils/storedEvents';
 
 const STORAGE_KEY = 'planora:v1:app-data';
 
@@ -105,13 +106,8 @@ function readState() {
   if (typeof window === 'undefined') return seed;
   try {
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-    if (
-      stored &&
-      Array.isArray(stored.events) &&
-      Array.isArray(stored.rsvps) &&
-      Array.isArray(stored.tasks)
-    )
-      return stored;
+    const result = demoState.safeParse(stored);
+    if (result.success) return result.data;
     if (window.localStorage.getItem(STORAGE_KEY))
       window.localStorage.setItem(
         `${STORAGE_KEY}:backup`,
