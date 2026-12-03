@@ -204,7 +204,8 @@ export function LocalEventProvider({ children }) {
     [],
   );
 
-  return <EventContext.Provider value={{ ...state, ...actions }}>{children}</EventContext.Provider>;
+  const value = useMemo(() => ({ ...state, ...actions }), [state, actions]);
+  return <EventContext.Provider value={value}>{children}</EventContext.Provider>;
 }
 
 export function useEvents() {

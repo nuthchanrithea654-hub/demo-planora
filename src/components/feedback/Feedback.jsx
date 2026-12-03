@@ -1,4 +1,4 @@
-import { Component, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { Component, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 export function PageLoader() {
   return (
@@ -45,11 +45,11 @@ export function ToastProvider({ children }) {
   const [toast, setToast] = useState('');
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
-  const notify = (message) => {
+  const notify = useCallback((message) => {
     setToast(message);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(''), 4500);
-  };
+  }, []);
   return (
     <ToastContext.Provider value={notify}>
       {children}

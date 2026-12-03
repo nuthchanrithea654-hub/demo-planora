@@ -8,7 +8,8 @@ import {
   Users,
   Heart,
 } from 'lucide-react';
-import { SectionIntro } from '../../components/Layout';
+import FeatureCard from '../../components/ui/FeatureCard';
+import SectionIntro from '../../components/ui/SectionIntro';
 const features = [
   [
     LayoutTemplate,
@@ -63,14 +64,10 @@ export default function Features() {
           description="From the first idea to the final guest reply, Planora gives every gathering a thoughtful home."
         />
         <div className="feature-grid">
-          {features.map(([Icon, title, copy]) => (
-            <article className="feature-box" key={title}>
-              <div className="feature-icon">
-                <Icon />
-              </div>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
+          {features.map(([icon, title, copy]) => (
+            <FeatureCard key={title} icon={icon} title={title}>
+              {copy}
+            </FeatureCard>
           ))}
         </div>
         <div className="features-cta">

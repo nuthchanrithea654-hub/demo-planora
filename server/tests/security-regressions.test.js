@@ -136,7 +136,7 @@ test('every button declares its type and auth/recovery/contact forms keep an exp
       assert.match(attributes, /\stype="(button|submit|reset)"/, `${file}:${line}`);
     }
   }
-  for (const file of ['features/auth/AuthPage.jsx', 'features/auth/PasswordRecovery.jsx', 'features/contact/Contact.jsx'])
+  for (const file of ['features/auth/components/AuthForm.jsx', 'features/auth/PasswordRecovery.jsx', 'features/contact/components/ContactForm.jsx'])
     assert.match(readFileSync(new URL('../../src/' + file, import.meta.url), 'utf8'), /<form[^]*type="submit"[^]*<\/form>/, file);
 });
 

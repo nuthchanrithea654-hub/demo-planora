@@ -1,5 +1,5 @@
 import { Check, Heart, Sparkles } from 'lucide-react';
-import InvitationDesign from './InvitationDesign';
+import InvitationDesign from '../../../components/invitation/InvitationDesign';
 export default function HeroMockup() {
   return (
     <div

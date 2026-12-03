@@ -1,20 +1,25 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import InvitationDesign from './InvitationDesign';
-import { templates } from '../data/templates';
 
-export default function TemplateCard({ template, index }) {
-  const demo = {
-    title:
-      ['Amelia & Noah', 'Let’s Celebrate!', 'Design Forward', 'Late Night Social'][
-        templates.findIndex((t) => t.id === template.id)
-      ] || 'Your special day',
-    date: '2027-06-12',
-    time: '18:00',
-    location: 'Somewhere wonderful',
-    description: '',
-    templateId: template.id,
-  };
+const sampleTitles = {
+  petal: 'Amelia & Noah',
+  confetti: 'Let’s Celebrate!',
+  editorial: 'Design Forward',
+  afterdark: 'Late Night Social',
+};
+
+// A sample invitation used to preview a template in the gallery and on the homepage.
+const sampleEvent = (template) => ({
+  title: sampleTitles[template.id] || 'Your special day',
+  date: '2027-06-12',
+  time: '18:00',
+  location: 'Somewhere wonderful',
+  description: '',
+  templateId: template.id,
+});
+
+export default function TemplateCard({ template }) {
   return (
     <Link
       to={`/create?template=${template.id}`}
@@ -22,7 +27,7 @@ export default function TemplateCard({ template, index }) {
       aria-label={`Customize ${template.name} template`}
     >
       <div className="template-visual">
-        <InvitationDesign event={demo} compact showButton={false} />
+        <InvitationDesign event={sampleEvent(template)} compact showButton={false} />
       </div>
       <div className="template-meta">
         <div>

@@ -5,6 +5,27 @@ let refreshPromise = null;
 export const setAccessToken = (token) => {
   accessToken = token;
 };
+const encodeBody = (body) => {
+  if (body === undefined) return undefined;
+  return body instanceof Blob ? body : JSON.stringify(body);
+};
+const requestHeaders = ({ body, headers }) => ({
+  'Content-Type': body instanceof Blob ? body.type : 'application/json',
+  ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+  ...headers,
+});
+// Concurrent 401s share one refresh: refresh tokens are single-use.
+function refreshAccessToken() {
+  refreshPromise ??= api('/auth/refresh', { method: 'POST', retry: false })
+    .then((data) => {
+      setAccessToken(data.accessToken);
+      return data;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+  return refreshPromise;
+}
 export async function api(path, { signal, retry = true, ...options } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -16,28 +37,11 @@ export async function api(path, { signal, retry = true, ...options } = {}) {
       ...options,
       credentials: 'include',
       signal: controller.signal,
-      headers: {
-        'Content-Type': options.body instanceof Blob ? options.body.type : 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        ...options.headers,
-      },
-      body:
-        options.body === undefined
-          ? undefined
-          : options.body instanceof Blob
-            ? options.body
-            : JSON.stringify(options.body),
+      headers: requestHeaders(options),
+      body: encodeBody(options.body),
     });
     if (response.status === 401 && retry && !path.startsWith('/auth/')) {
-      refreshPromise ??= api('/auth/refresh', { method: 'POST', retry: false })
-        .then((data) => {
-          setAccessToken(data.accessToken);
-          return data;
-        })
-        .finally(() => {
-          refreshPromise = null;
-        });
-      await refreshPromise;
+      await refreshAccessToken();
       return api(path, { ...options, signal, retry: false });
     }
     if (response.status === 204) return null;

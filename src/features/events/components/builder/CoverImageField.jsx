@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, LoaderCircle } from 'lucide-react';
-import { api, connected } from '../services/apiClient';
+import { api, connected } from '../../../../services/apiClient';
+
+function uploadLabel(busy, value) {
+  if (busy) return 'Uploading…';
+  return value ? 'Replace image' : 'Choose image';
+}
 
 export default function CoverImageField({ value, onChange, onBusyChange, onPreviewChange }) {
   const input = useRef(null);
@@ -77,7 +82,7 @@ export default function CoverImageField({ value, onChange, onBusyChange, onPrevi
         onClick={() => input.current?.click()}
       >
         {busy && <LoaderCircle size={16} className="spin" />}
-        {busy ? 'Uploading…' : value ? 'Replace image' : 'Choose image'}
+        {uploadLabel(busy, value)}
       </button>
       {(objectUrl.current || value) && (
         <img

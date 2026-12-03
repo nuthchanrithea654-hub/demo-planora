@@ -101,9 +101,10 @@ function RemoteProvider({ children }) {
       markRead: (id, read) => safe(() => mutate(`/notifications/${id}/read`, 'PATCH', { read })),
     };
   }, [load, state.tasks, notify]);
+  const value = useMemo(() => ({ ...state, ...actions }), [state, actions]);
   const organizerPath = /^\/(studio|create|calendar|tasks)(\/|$)/.test(window.location.pathname);
   if (organizerPath && (authLoading || (user && loading))) return <PageLoader />;
   if (organizerPath && user && error)
     return <ErrorState message={error} onRetry={() => setVersion((v) => v + 1)} />;
-  return <EventContext.Provider value={{ ...state, ...actions }}>{children}</EventContext.Provider>;
+  return <EventContext.Provider value={value}>{children}</EventContext.Provider>;
 }
