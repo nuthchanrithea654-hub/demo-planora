@@ -1,0 +1,171 @@
+.auth-layout,
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: start;
+}
+.auth-story {
+  padding: 45px 0;
+}
+.auth-story h1,
+.contact-layout h1 {
+  font-size: clamp(36px, 4.5vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+.auth-story h1 em {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--tone-rose-text, #a56c6e);
+}
+.auth-story > p:last-of-type {
+  max-width: 370px;
+  line-height: 1.8;
+  color: var(--tone-ink-2, var(--muted));
+}
+.auth-story > svg {
+  color: #bd847a;
+}
+.auth-card {
+  padding: 36px;
+}
+.auth-card h2 {
+  font-size: 30px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.auth-card form,
+.contact-layout form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+.auth-card > p:last-child {
+  margin: 24px 0 0;
+  font-size: 13px;
+}
+.contact-layout section > p {
+  line-height: 1.8;
+}
+.contact-layout section > p > svg {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.honeypot {
+  position: absolute;
+  left: -9999px;
+}
+@media (max-width: 760px) {
+  .auth-layout,
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .auth-story {
+    padding: 0;
+  }
+  .auth-story h1 {
+    font-size: 42px;
+  }
+  .auth-story > svg {
+    display: none;
+  }
+  .auth-card {
+    padding: 25px;
+  }
+}
+@media (max-width: 480px) {
+  .contact-layout h1 {
+    font-size: 37px;
+  }
+}
+.contact-layout {
+  max-width: 1120px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(28px, 5vw, 72px);
+}
+.contact-layout > .detail-box {
+  padding: clamp(22px, 3vw, 32px);
+}
+.contact-layout form {
+  gap: 15px;
+}
+.contact-layout textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.recovery-card {
+  max-width: 480px;
+  margin-inline: auto;
+}
+.recovery-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Password recovery: a compact card with a quiet secondary link */
+.recovery-card {
+  max-width: 440px;
+  padding: 30px 32px 26px;
+  margin-bottom: 0;
+}
+.recovery-card .eyebrow {
+  margin-bottom: 12px;
+}
+.recovery-card h1 {
+  font-size: clamp(26px, 5vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin-bottom: 22px;
+}
+.recovery-card form {
+  gap: 18px;
+}
+.recovery-card form .btn {
+  width: 100%;
+}
+.recovery-card [role='status'],
+.recovery-card [role='alert'] {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.recovery-back {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.recovery-back a {
+  color: var(--tone-ink-2, #605b63);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--tone-line, #d6ceca);
+  text-underline-offset: 4px;
+  transition: color 0.18s, text-decoration-color 0.18s;
+}
+.recovery-back a:hover,
+.recovery-back a:focus-visible {
+  color: var(--tone-ink, #302843);
+  text-decoration-color: currentColor;
+}
+@media (max-width: 480px) {
+  .recovery-page {
+    padding: 32px 0 56px;
+  }
+  .recovery-card {
+    width: calc(100% - 32px);
+    padding: 24px 20px 22px;
+  }
+  .recovery-card h1 {
+    margin-bottom: 18px;
+  }
+}

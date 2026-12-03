@@ -1,0 +1,234 @@
+/* PUBLIC RSVP INVITATION */
+.public-invitation {
+  background: linear-gradient(135deg, var(--tone-accent-soft, #f9f2ee), var(--tone-raised, #f4eff1));
+  padding: 58px 0 100px;
+}
+.invitation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.8fr);
+  gap: 58px;
+  max-width: 1050px;
+  align-items: start;
+}
+.invitation-details-layout {
+  max-width: 590px;
+}
+.invite-page-overline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--tone-rose-text, #af8075);
+  font-size: 10px;
+  font-weight: 740;
+  letter-spacing: 0.17em;
+  margin-bottom: 19px;
+}
+.invitation-main > .invitation {
+  border-radius: 11px;
+  box-shadow: 0 20px 50px #392e351b;
+}
+.invitation-main .invite-art {
+  height: 255px;
+}
+.invitation-main .invite-content {
+  padding: 37px 40px;
+}
+.invitation-main .invite-content h2 {
+  font-size: 46px;
+}
+.invitation-main .invite-description {
+  font-size: 14px;
+}
+.public-attribution {
+  font-size: 11px;
+  text-align: center;
+  color: var(--tone-muted, #a49a9d);
+  margin: 19px 0;
+}
+.public-attribution a {
+  color: var(--tone-muted, #986e6b);
+  font-weight: 800;
+}
+.rsvp-area {
+  scroll-margin-top: 26px;
+}
+.rsvp-panel,
+.rsvp-success {
+  background: var(--tone-surface, #fff);
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 18px 46px #33274212;
+  border: 1px solid var(--tone-line, #eee7e3);
+}
+.rsvp-panel-heading {
+  text-align: center;
+  margin: 0 0 28px;
+}
+.rsvp-heart {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--tone-accent-soft, #f6e9e5);
+  display: grid;
+  place-items: center;
+  color: #c77f79;
+  margin: 0 auto 18px;
+}
+.rsvp-panel-heading .eyebrow {
+  margin-bottom: 6px;
+}
+.rsvp-panel-heading h2,
+.rsvp-success h2 {
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-size: 30px;
+  margin: 0 0 9px;
+}
+.rsvp-panel-heading > p:last-child,
+.rsvp-success > p {
+  font-size: 13px;
+  color: var(--tone-muted, #94898f);
+  line-height: 1.7;
+  margin: 0;
+}
+.rsvp-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.field-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tone-ink-2, #554d56);
+  margin: 2px 0 -7px;
+}
+.attendance-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.attendance-choices label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 14px;
+  border: 1px solid var(--tone-line, #e9e2df);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--tone-ink-2, #61545f);
+}
+.attendance-choices label.active {
+  background: var(--tone-accent-soft, #f9eeec);
+  border-color: #caa09a;
+}
+.attendance-choices label input {
+  accent-color: #ab7682;
+}
+.attendance-choices label span {
+  flex: 1;
+}
+.attendance-choices label svg {
+  color: var(--tone-muted, #a77680);
+  opacity: 0;
+}
+.attendance-choices label.active svg {
+  opacity: 1;
+}
+.rsvp-privacy {
+  font-size: 10px;
+  color: var(--tone-muted, #b3a6ad);
+  text-align: center;
+  line-height: 1.6;
+  margin: -3px 0 0;
+}
+.rsvp-success {
+  text-align: center;
+  padding: 60px 30px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.success-circle {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tone-raised, #e8f2e9);
+  color: var(--tone-ink-2, #5e906e);
+  margin-bottom: 20px;
+}
+.rsvp-success .btn {
+  margin-top: 28px;
+}
+@media (max-width: 1050px) {
+  .invitation-layout {
+    gap: 23px;
+  }
+}
+@media (max-width: 760px) {
+  .invitation-layout {
+    grid-template-columns: 1fr;
+    max-width: 590px;
+    gap: 30px;
+  }
+  .public-invitation {
+    padding: 34px 0 70px;
+  }
+  .invitation-main .invite-content h2 {
+    font-size: 38px;
+  }
+  .rsvp-area {
+    max-width: 520px;
+    width: 100%;
+    margin: auto;
+  }
+}
+@media (max-width: 480px) {
+  .rsvp-panel,
+  .rsvp-success {
+    padding: 22px;
+  }
+  .invitation-main .invite-art {
+    height: 175px;
+  }
+  .invitation-main .invite-content {
+    padding: 25px 17px;
+  }
+  .invitation-main .invite-content h2 {
+    font-size: 33px;
+  }
+  .invite-page-overline {
+    font-size: 8px;
+  }
+}
+section[id],
+.rsvp-area {
+  scroll-margin-top: 100px;
+}
+.attendance-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.attendance-fieldset legend {
+  margin-bottom: 12px;
+}
+.attendance-choices label {
+  min-height: 48px;
+}
+.attendance-choices input[type='radio'] {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 18px;
+}
+.attendance-choices label:focus-within {
+  outline: 2px solid #ab7682;
+  outline-offset: 2px;
+}

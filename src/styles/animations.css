@@ -1,0 +1,55 @@
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s,
+    transform 0.6s;
+}
+.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+.template-card:nth-child(2),
+.feature-box:nth-child(2) {
+  transition-delay: 70ms;
+}
+.template-card:nth-child(3),
+.feature-box:nth-child(3) {
+  transition-delay: 140ms;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .device {
+    animation: none;
+  }
+  .skeleton {
+    animation: none;
+  }
+}

@@ -1,0 +1,31 @@
+:root {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  color: var(--tone-ink, #302c36);
+  background: var(--tone-soft, #f9f8f5);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  --bg: #f9f8f5;
+  --white: #fff;
+  --ink: #302c36;
+  --plum: #302843;
+  --coral: #ee947f;
+  --muted: #79747c;
+  --border: #e6e2de;
+  --serif: Georgia, 'Times New Roman', serif;
+  --container: 1280px;
+}
+
+/* Shared application feedback and accessible navigation */
+:root {
+  --muted: #69616c;
+  scroll-padding-top: 100px;
+}

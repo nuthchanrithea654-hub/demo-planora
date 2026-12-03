@@ -1,0 +1,219 @@
+/* TEMPLATE, HOW IT WORKS, FEATURES */
+.templates-section {
+  background: var(--tone-surface, #fff);
+}
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+.template-card {
+  background: var(--tone-surface, #fff);
+  border: 1px solid var(--tone-line, #ebe7e3);
+  border-radius: 10px;
+  overflow: hidden;
+  display: block;
+  transition:
+    box-shadow 0.24s,
+    transform 0.24s,
+    border-color 0.24s;
+}
+.template-card:hover {
+  box-shadow: 0 18px 38px #362f3d18;
+  transform: translateY(-5px);
+  border-color: var(--tone-line, #e5c7bf);
+}
+.template-visual {
+  height: 330px;
+  background: var(--tone-raised, #f0efec);
+  padding: 15px 25px 0;
+  overflow: hidden;
+  display: flex;
+  align-items: start;
+  justify-content: center;
+}
+.template-visual .invitation {
+  height: 352px;
+  min-width: 0;
+  box-shadow: 0 8px 20px #2e26322c;
+}
+.template-meta {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 21px 19px 22px;
+  align-items: center;
+}
+.template-meta > div {
+  min-width: 0;
+}
+.template-tag {
+  font-size: 10px;
+  color: var(--tone-rose-text, #b8786b);
+  font-weight: 740;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.template-meta h3 {
+  margin: 6px 0 7px;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.template-meta p {
+  font-size: 12px;
+  color: var(--tone-muted, #958a90);
+  line-height: 1.6;
+  margin: 0;
+}
+.template-arrow {
+  border: 1px solid var(--tone-line, #e8e3df);
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+/* PAGE SHELL + TEMPLATE GALLERY */
+.subpage {
+  padding: 75px 0 110px;
+  background: var(--tone-surface, #fff);
+}
+.subpage .section-intro {
+  margin-bottom: 38px;
+}
+.template-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+.category-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  border: 1px solid var(--tone-line, #eae4e0);
+  background: var(--tone-surface, #fff);
+  color: var(--tone-ink-2, #777079);
+  font-size: 12px;
+  border-radius: 30px;
+  padding: 10px 17px;
+  transition: all 0.18s;
+}
+.chip-active,
+.chip:hover {
+  background: var(--tone-strong, #342b4d);
+  color: white;
+  border-color: var(--tone-line-strong, #342b4d);
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--tone-line, #e5e0dd);
+  border-radius: 8px;
+  background: var(--tone-surface, white);
+  padding: 0 13px;
+  gap: 9px;
+  min-height: 43px;
+  max-width: 100%;
+  color: var(--tone-muted, #a49aa0);
+}
+.search-box input {
+  border: none;
+  outline: none;
+  width: 190px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--tone-ink, var(--ink));
+}
+.search-box input:focus-visible {
+  outline: 0;
+}
+.template-grid-large .template-visual {
+  height: 360px;
+}
+.template-grid-large .template-visual .invitation {
+  height: 385px;
+}
+.template-footnote {
+  margin: 30px 0 0;
+  text-align: center;
+  color: var(--tone-muted, #92888e);
+  font-size: 12px;
+}
+.empty-filter {
+  padding: 70px;
+  text-align: center;
+  color: var(--tone-muted, #a09aa0);
+}
+.empty-filter svg {
+  margin: auto;
+}
+.empty-filter p {
+  margin: 14px 0 0;
+}
+@media (max-width: 1260px) {
+  .template-visual {
+    padding-inline: 15px;
+  }
+  .template-meta {
+    padding: 16px;
+  }
+  .template-meta h3 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 1050px) {
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .template-visual,
+  .template-grid-large .template-visual {
+    height: 360px;
+    padding-inline: 50px;
+  }
+}
+@media (max-width: 760px) {
+  .subpage {
+    padding: 55px 0 80px;
+  }
+  .template-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-box input {
+    width: 100%;
+  }
+  .template-grid,
+  .template-grid-large {
+    gap: 15px;
+  }
+  .template-visual,
+  .template-grid-large .template-visual {
+    padding-inline: 15px;
+    height: 300px;
+  }
+  .template-grid-large .template-visual .invitation {
+    height: 340px;
+  }
+}
+@media (max-width: 480px) {
+  .template-grid,
+  .template-grid-large {
+    grid-template-columns: 1fr;
+  }
+  .template-visual,
+  .template-grid-large .template-visual {
+    height: 380px;
+    padding-inline: 15%;
+  }
+  .template-visual .invitation {
+    height: 430px;
+  }
+  .template-meta {
+    padding: 18px 20px;
+  }
+}

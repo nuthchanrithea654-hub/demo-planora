@@ -1,0 +1,137 @@
+.add-task-form {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.add-task-form input {
+  flex: 1;
+  min-width: 0;
+}
+.task-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.task-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--tone-line, #f0ece9);
+}
+.task-list li:last-child {
+  border: 0;
+}
+.task-checkbox-label {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--tone-ink-2, #5a515c);
+  flex: 1;
+  min-width: 0;
+}
+.task-checkbox-label > input {
+  position: absolute;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  z-index: 2;
+  cursor: pointer;
+}
+.task-checkbox {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--tone-line, #d9ccd0);
+  display: grid;
+  place-items: center;
+  color: white;
+  transition: all 0.15s;
+}
+.task-checkbox.checked {
+  background: #8eaf97;
+  border-color: #8eaf97;
+}
+.task-checkbox-label > input:focus-visible + .task-checkbox {
+  outline: 3px solid #c6a1fa;
+  outline-offset: 3px;
+}
+.task-done {
+  text-decoration: line-through;
+  color: var(--tone-muted, #aca3a8);
+}
+
+/* TASKS */
+.tasks-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(285px, 0.7fr);
+  gap: 18px;
+  align-items: start;
+}
+.tasks-main,
+.tasks-create {
+  margin: 0;
+  min-width: 0;
+}
+.tasks-main .detail-section-heading select {
+  width: auto;
+  max-width: 190px;
+  min-width: 118px;
+  font-size: 11px;
+}
+.task-progress {
+  height: 8px;
+  background: var(--tone-raised, #f2edeb);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.task-progress > div {
+  height: 100%;
+  background: #95ad9a;
+  transition: width 0.25s;
+}
+.task-list-large li {
+  min-height: 65px;
+}
+.task-list-large .task-checkbox-label {
+  font-size: 13px;
+}
+.task-list-large .task-checkbox-label > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.task-list-large .task-checkbox-label small {
+  font-size: 10px;
+  color: var(--tone-muted, #a3979b);
+  text-decoration: none;
+  font-weight: 450;
+}
+.tasks-create form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: 20px;
+}
+@media (max-width: 760px) {
+  .detail-layout,
+  .tasks-page-layout,
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .tasks-main .detail-section-heading {
+    flex-direction: column;
+  }
+  .tasks-main .detail-section-heading select {
+    width: 100%;
+    max-width: none;
+  }
+}

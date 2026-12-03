@@ -1,0 +1,455 @@
+/* Original two-device invitation composition */
+.dual-phones {
+  position: relative;
+  width: 100%;
+  height: 565px;
+  isolation: isolate;
+}
+.phone-halo {
+  position: absolute;
+  inset: 50px -10px 25px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ecd9ce 0, var(--tone-glass, #f3e6dd80) 52%, transparent 72%);
+  z-index: -1;
+}
+.device {
+  position: absolute;
+  color: var(--ink);
+  width: 246px;
+  height: 478px;
+  padding: 31px 9px 19px;
+  border: 5px solid var(--tone-line-strong, #36303b);
+  border-radius: 41px;
+  background: var(--tone-raised, #f8f3ed);
+  box-shadow:
+    2px 4px 0 #b3a2a0,
+    12px 28px 45px #4f364828;
+  overflow: hidden;
+}
+.device-invite {
+  left: 5%;
+  top: 17px;
+  transform: rotate(-9deg);
+  z-index: 2;
+  animation: deviceEntrance 0.9s ease-out both;
+}
+.device-rsvp {
+  right: 0;
+  top: 83px;
+  transform: rotate(8deg);
+  z-index: 3;
+  animation: deviceEntrance 1.1s ease-out both;
+}
+.device-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 14px;
+  width: 68px;
+  background: var(--tone-strong, #302b34);
+  border-radius: 20px;
+  z-index: 5;
+}
+.device-home {
+  position: absolute;
+  bottom: 7px;
+  left: 35%;
+  width: 30%;
+  height: 4px;
+  background: var(--tone-strong, #3d3543);
+  border-radius: 10px;
+}
+.device-screen {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--tone-soft, #fffaf5);
+}
+.device-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.06em;
+  padding: 13px 14px;
+  color: var(--tone-ink, #47354d);
+}
+.device .invitation {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 0;
+}
+.device .invite-art {
+  height: 118px;
+}
+.device .invite-content {
+  padding: 17px 12px;
+}
+.device .invite-content h2 {
+  font-size: 25px;
+  line-height: 1.05;
+}
+.device .invite-kicker {
+  font-size: 6px;
+  letter-spacing: 0.13em;
+  margin-bottom: 8px;
+}
+.device .invite-rule {
+  margin: 9px auto;
+}
+.device .invite-description {
+  font-size: 9px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.device .invite-detail-row {
+  font-size: 8px;
+  margin-bottom: 7px;
+}
+.device .invite-detail-row svg {
+  width: 12px;
+}
+.device .invite-signoff {
+  font-size: 6px;
+  margin-top: 10px;
+}
+.device-cta {
+  background: #594257;
+  color: white;
+  border-radius: 7px;
+  margin: 0 12px;
+  padding: 11px 5px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+.confirmation-screen {
+  text-align: center;
+  background: var(--tone-raised, #f3f1e7);
+}
+.confirmation-screen .device-brand {
+  text-align: left;
+}
+.confirmation-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--tone-rose-text, #aa706e);
+  height: 90px;
+  position: relative;
+}
+.confirmation-art svg {
+  height: 65px;
+  width: 65px;
+  padding: 16px;
+  border: 1px solid var(--tone-line, #ccb4a8);
+  border-radius: 50%;
+  background: var(--tone-accent-soft, #f9ebe2);
+}
+.confirmation-art span {
+  position: absolute;
+  right: 35px;
+  top: 5px;
+  color: var(--tone-rose-text, #bb9b62);
+  font-size: 30px;
+}
+.confirmation-screen .eyebrow {
+  font-size: 6px;
+  margin: 6px 0 11px;
+}
+.confirmation-screen h3 {
+  font-size: 29px;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+  font-weight: 500;
+  margin-bottom: 15px;
+}
+.confirmation-screen h3 em {
+  font-family: var(--serif);
+  color: var(--tone-rose-text, #a26860);
+}
+.confirmation-screen > p:not(.eyebrow) {
+  font-size: 9px;
+  color: var(--tone-ink-2, #746c70);
+  line-height: 1.7;
+}
+.sample-response {
+  border-top: 1px solid var(--tone-line, #dfd9cd);
+  border-bottom: 1px solid var(--tone-line, #dfd9cd);
+  margin: 17px 20px;
+  padding: 13px 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--tone-ink-2, #56755e);
+}
+.sample-response span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.confirmation-screen > small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.8;
+  margin-bottom: 17px;
+}
+.phone-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--tone-ink-2, #8d746d);
+}
+@keyframes deviceEntrance {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 1100px) {
+  .dual-phones {
+    height: 500px;
+  }
+  .device {
+    width: 210px;
+    height: 425px;
+  }
+  .device-invite {
+    left: 0;
+  }
+  .device-rsvp {
+    right: -8px;
+    top: 60px;
+  }
+  .device .invite-art {
+    height: 100px;
+  }
+  .device .invite-content h2 {
+    font-size: 21px;
+  }
+  .confirmation-art {
+    height: 65px;
+  }
+  .confirmation-screen h3 {
+    font-size: 25px;
+  }
+  .confirmation-screen .sample-response {
+    margin: 13px;
+    padding: 10px 0;
+  }
+  .confirmation-screen > small {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .dual-phones {
+    max-width: 490px;
+    margin: 25px auto 0;
+    height: 515px;
+  }
+  .device {
+    width: 235px;
+    height: 455px;
+  }
+  .device-invite {
+    left: 7px;
+    top: 5px;
+  }
+  .device-rsvp {
+    right: 5px;
+    top: 45px;
+  }
+  .device .invite-art {
+    height: 118px;
+  }
+  .device .invite-content h2 {
+    font-size: 25px;
+  }
+  .confirmation-art {
+    height: 80px;
+  }
+  .confirmation-screen h3 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 480px) {
+  .dual-phones {
+    height: 410px;
+    margin-top: 35px;
+    max-width: 350px;
+  }
+  .device {
+    width: 182px;
+    height: 355px;
+    border-width: 4px;
+    padding: 26px 6px 15px;
+    border-radius: 32px;
+  }
+  .device-island {
+    width: 52px;
+    height: 11px;
+    top: 8px;
+  }
+  .device-invite {
+    left: 4px;
+    top: 0;
+  }
+  .device-rsvp {
+    right: 4px;
+    top: 37px;
+  }
+  .device-brand {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .device .invite-art {
+    height: 85px;
+  }
+  .device .invite-content {
+    padding: 12px 8px;
+  }
+  .device .invite-content h2 {
+    font-size: 19px;
+  }
+  .device .invite-description {
+    font-size: 7px;
+    margin-bottom: 8px;
+  }
+  .device .invite-detail-row {
+    font-size: 6px;
+    margin-bottom: 4px;
+    gap: 5px;
+  }
+  .device .invite-signoff {
+    font-size: 5px;
+    margin-top: 7px;
+  }
+  .device .invite-kicker {
+    font-size: 5px;
+    margin-bottom: 6px;
+  }
+  .device-cta {
+    font-size: 7px;
+    padding: 8px;
+    margin: 0 9px;
+  }
+  .confirmation-art {
+    height: 55px;
+  }
+  .confirmation-art svg {
+    height: 48px;
+    width: 48px;
+    padding: 12px;
+  }
+  .confirmation-art span {
+    right: 20px;
+    font-size: 24px;
+  }
+  .confirmation-screen h3 {
+    font-size: 24px;
+    margin-bottom: 9px;
+  }
+  .confirmation-screen .eyebrow {
+    font-size: 5px;
+    margin: 6px 0 9px;
+  }
+  .confirmation-screen > p:not(.eyebrow) {
+    font-size: 7px;
+  }
+  .sample-response {
+    font-size: 7px;
+  }
+  .sample-response svg {
+    width: 12px;
+  }
+  .confirmation-screen > small {
+    font-size: 7px;
+    line-height: 1.6;
+  }
+  .phone-caption {
+    font-size: 6px;
+    letter-spacing: 0.14em;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .dual-phones {
+    max-width: 490px;
+    margin: 0 auto;
+    height: 515px;
+  }
+  .device {
+    width: 235px;
+    height: 455px;
+  }
+  .device-invite {
+    left: 7px;
+    top: 5px;
+  }
+  .device-rsvp {
+    right: 5px;
+    top: 45px;
+  }
+}
+@media (max-width: 480px) {
+  .dual-phones {
+    max-width: 320px;
+    height: 395px;
+  }
+  .device-invite {
+    left: 20px;
+    transform: rotate(-6deg);
+  }
+  .device-rsvp {
+    right: 20px;
+    transform: rotate(6deg);
+  }
+}
+@media (min-width: 901px) {
+  .dual-phones {
+    height: clamp(530px, 41vw, 620px);
+  }
+  .device {
+    width: clamp(210px, 18.5vw, 280px);
+    height: clamp(425px, 36vw, 545px);
+  }
+  .device-invite {
+    left: 5%;
+  }
+  .device-rsvp {
+    right: 3%;
+  }
+}
+@media (max-width: 900px) {
+  .dual-phones {
+    width: min(100%, 490px);
+  }
+  .device-invite {
+    left: 8%;
+  }
+  .device-rsvp {
+    right: 8%;
+  }
+}
+@media (max-width: 480px) {
+  .dual-phones {
+    width: min(100%, 350px);
+    height: 410px;
+  }
+  .device-invite {
+    left: 8%;
+  }
+  .device-rsvp {
+    right: 8%;
+  }
+}

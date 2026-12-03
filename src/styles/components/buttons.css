@@ -1,0 +1,72 @@
+.btn {
+  border: 1px solid transparent;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: 7px;
+  padding: 14px 20px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  transition:
+    transform 0.2s,
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.btn-dark {
+  background: var(--tone-strong, var(--plum));
+  color: white;
+  box-shadow: 0 4px 14px #3028431c;
+}
+.btn-dark:hover {
+  background: #493a61;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--tone-ink, var(--ink));
+  border-color: var(--tone-line, #dcd7d3);
+}
+.btn-outline:hover {
+  background: var(--tone-raised, #f5f1ec);
+}
+.btn-coral {
+  background: #d77c65;
+  color: white;
+}
+.btn-white {
+  background: var(--tone-surface, white);
+  color: var(--tone-ink, #312944);
+}
+.btn-large {
+  padding: 17px 23px;
+  font-size: 14px;
+}
+.btn-small {
+  padding: 11px 15px;
+  font-size: 12px;
+}
+.btn-block {
+  width: 100%;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.underline-link {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--tone-muted, #aa9d9a);
+}
+@media (max-width: 480px) {
+  .btn {
+    white-space: normal;
+  }
+}

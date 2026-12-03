@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Moon, Sun } from 'lucide-react';
+import { ThemeIcon } from './ThemeToggle';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function MobileMenu({ open, menuRef, user, onSignOut }) {
@@ -29,7 +29,7 @@ export default function MobileMenu({ open, menuRef, user, onSignOut }) {
           onClick={toggleMode}
         >
           <span>Dark mode</span>
-          <span aria-hidden="true">{mode === 'dark' ? <Moon size={16} /> : <Sun size={16} />}</span>
+          <ThemeIcon size={16} />
         </button>
       </nav>
     </div>

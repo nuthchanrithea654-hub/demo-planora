@@ -1,0 +1,91 @@
+.field-title {
+  margin-bottom: 3px;
+}
+.field-title h2 {
+  font-size: 24px;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin: 0 0 7px;
+}
+.field-title p {
+  font-size: 13px;
+  color: var(--tone-muted, #8d858c);
+  margin: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 690;
+  color: var(--tone-ink-2, #554d56);
+}
+.field input,
+.field textarea,
+.field select,
+.add-task-form input,
+.workspace-list-tools select,
+.detail-section-heading select {
+  width: 100%;
+  border: 1px solid var(--tone-line, #e4ddda);
+  background: var(--tone-surface, #fff);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--tone-ink, #38313a);
+  padding: 13px 12px;
+  outline: 0;
+  min-height: 44px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus,
+.add-task-form input:focus {
+  border-color: #ba8e9d;
+  box-shadow: 0 0 0 3px #ba8e9d17;
+}
+.field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--tone-muted, #b5abb0);
+}
+.field-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.inline-error {
+  color: var(--tone-rose-text, #b7504b);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+@media (max-width: 760px) {
+  .workspace-list-tools .search-box {
+    flex: 1;
+  }
+  .workspace-list-tools .search-box input {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .field-two {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+}
+.field small {
+  line-height: 1.6;
+}
+.field input,
+.field select,
+.field textarea {
+  max-width: 100%;
+  min-width: 0;
+}

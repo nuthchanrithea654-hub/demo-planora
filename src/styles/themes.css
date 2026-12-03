@@ -1,0 +1,120 @@
+:root[data-theme='sage'] {
+  --bg: #f1f4ee;
+  background: var(--tone-soft, var(--bg));
+}
+[data-theme='sage'] body,
+[data-theme='sage'] .subpage,
+[data-theme='sage'] .workspace-page,
+[data-theme='sage'] .builder-page {
+  background: var(--tone-soft, var(--bg));
+}
+[data-theme='sage'] .hero-section {
+  background: radial-gradient(ellipse at 83% 39%, var(--tone-deep, #dfe8d9), var(--tone-soft, var(--bg)) 65%);
+}
+[data-theme='sage'] .site-header {
+  background: var(--tone-glass, #f1f4eef5);
+}
+
+/* One composited fade for explicit mode changes. Keep the new page live beneath
+   the old paint; never animate dimensions or apply a wildcard transition. */
+.theme-transition::view-transition {
+  pointer-events: none;
+}
+.theme-transition::view-transition-group(root),
+.theme-transition::view-transition-new(root) {
+  animation: none;
+}
+.theme-transition::view-transition-old(root) {
+  animation: theme-fade-out 400ms cubic-bezier(.22, 1, .36, 1) both;
+  z-index: 1;
+}
+.theme-transition::view-transition-old(root),
+.theme-transition::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+@keyframes theme-fade-out {
+  to { opacity: 0; }
+}
+/* Older engines can still interpolate the main surfaces and inherited ink.
+   Keep this off controls with existing transform/hover transitions. */
+@supports not selector(::view-transition-old(root)) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root, body, .subpage, .workspace-page, .builder-page, .site-footer,
+    .auth-card, .rsvp-panel, .rsvp-success, .calendar-grid, .calendar-side {
+      transition: background-color 400ms cubic-bezier(.22, 1, .36, 1),
+        color 400ms cubic-bezier(.22, 1, .36, 1),
+        border-color 400ms cubic-bezier(.22, 1, .36, 1);
+    }
+  }
+}
+
+/* Dark mode: deep plum surfaces, ivory text, muted rose and lavender accents.
+   Light mode defines no --tone-* tokens, so every declaration keeps its original color. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #1b1522;
+  --muted: #b2a6b6;
+  --tone-soft: #1b1522;
+  --tone-surface: #251d2e;
+  --tone-raised: #2c2336;
+  --tone-deep: #3a2f45;
+  --tone-accent-soft: #352433;
+  --tone-glass: #1b1522eb;
+  --tone-tint: #f6e8f014;
+  --tone-strong: #5b4876;
+  --tone-footer: #130f19;
+  --tone-ink: #f4ece7;
+  --tone-ink-2: #ddd2da;
+  --tone-muted: #b2a6b6;
+  --tone-rose-text: #f0a99b;
+  --tone-lavender-text: #cbb9f2;
+  --tone-line: #3a3045;
+  --tone-line-strong: #e6d9e2;
+  background: var(--bg);
+}
+:root[data-mode='dark'] body {
+  background: var(--bg);
+}
+:root[data-mode='dark'] ::placeholder {
+  color: #8d8193;
+}
+:root[data-mode='dark'] :focus-visible {
+  outline-color: #d9b8ff;
+}
+:root[data-mode='dark'] .btn-dark:hover {
+  background: #6b5689;
+}
+:root[data-mode='dark'] .inline-error,
+:root[data-mode='dark'] [role='alert'].notice {
+  color: #ffb4a6;
+}
+:root[data-mode='dark'] .site-header.is-scrolled {
+  box-shadow: 0 5px 25px #00000040;
+}
+:root[data-mode='dark'] .brand-mark {
+  background: #5b4876;
+}
+
+/* Invitations, device mockups and template artwork keep the organizer's chosen palette. */
+:root[data-mode='dark']
+  :is(.invitation, .device, .hero-mobile-invite, .bloom-artwork, .confirmation-art) {
+  color-scheme: light;
+  --tone-soft: initial;
+  --tone-surface: initial;
+  --tone-raised: initial;
+  --tone-deep: initial;
+  --tone-accent-soft: initial;
+  --tone-glass: initial;
+  --tone-tint: initial;
+  --tone-strong: initial;
+  --tone-footer: initial;
+  --tone-ink: initial;
+  --tone-ink-2: initial;
+  --tone-muted: initial;
+  --tone-rose-text: initial;
+  --tone-lavender-text: initial;
+  --tone-line: initial;
+  --tone-line-strong: initial;
+  --bg: #f9f8f5;
+  --muted: #69616c;
+}

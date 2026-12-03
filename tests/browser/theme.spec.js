@@ -181,3 +181,30 @@ for (const width of [375, 390, 430, 768, 1440]) {
     }
   });
 }
+
+for (const width of [375, 1440]) {
+  test('phone artwork keeps its light palette during a theme switch at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+    await signedOut(page);
+    await page.goto(origin);
+    const heading = page.locator('.confirmation-screen h3');
+    const styles = () => page.locator('.device, .device *').evaluateAll(nodes =>
+      nodes.map(node => {
+        const style = getComputedStyle(node);
+        return [style.color, style.backgroundColor, style.backgroundImage, style.fill];
+      }));
+    await expect(heading).toHaveCSS('color', 'rgb(48, 44, 54)');
+    const before = await styles();
+    const toggle = page.locator('.header-actions .theme-toggle');
+    const box = await toggle.boundingBox();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle.locator('.theme-moon')).toHaveCSS('opacity', '1');
+    await expect(toggle.locator('.theme-sun')).toHaveCSS('opacity', '0');
+    await expect.poll(() => page.locator('html.theme-transition').count()).toBe(0);
+    expect(await styles()).toEqual(before);
+    expect(await toggle.boundingBox()).toEqual(box);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
