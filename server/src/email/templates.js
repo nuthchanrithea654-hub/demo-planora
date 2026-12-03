@@ -3,42 +3,61 @@ export const escapeHtml = (value) =>
     /[&<>"']/g,
     (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
   );
-const frame = (title, paragraphs, url, action) => ({
-  subject: title,
-  text: `Planora\n\n${title}\n\n${paragraphs.join('\n\n')}\n\n${action}: ${url}`,
-  html: `<!doctype html><html><body style="margin:0;background:#f9f8f5;font-family:Arial,sans-serif;color:#302843"><div style="max-width:560px;margin:24px auto;padding:28px"><p style="font-weight:bold">planora.</p><h1 style="font-size:26px">${escapeHtml(title)}</h1>${paragraphs.map((p) => `<p style="line-height:1.7">${escapeHtml(p)}</p>`).join('')}<p><a style="display:inline-block;background:#302843;color:#fff;padding:14px 20px;border-radius:7px" href="${escapeHtml(url)}">${escapeHtml(action)}</a></p></div></body></html>`,
-});
-export function resetEmail(url) {
-  return frame(
-    'Reset your Planora password',
-    [
-      'We received a password reset request. This link expires in 20 minutes and works once.',
-      'If you did not request this, you can ignore this email.',
-    ],
-    url,
-    'Reset password',
-  );
+
+function message({ subject, heading, paragraphs, details = [], action, url, footer }) {
+  const rows = details.map(([label, value]) => `
+    <tr><th scope="row" align="left" valign="top" style="padding:6px 12px 6px 0;font-weight:normal;color:#625769">${escapeHtml(label)}</th>
+    <td valign="top" style="padding:6px 0;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('');
+  const text = ['Planora', heading, ...paragraphs, details.map(([k, v]) => k + ': ' + v).join('\n'),
+    action + ': ' + url, footer].filter(Boolean).join('\n\n');
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#f8f4ee;color:#302843;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f8f4ee"><tr><td align="center" style="padding:24px 12px">
+<!--[if mso]><table role="presentation" width="560"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:560px;border:1px solid #eadedc;border-top:4px solid #c99699;border-radius:16px">
+<tr><td align="left" style="padding:26px 24px;font-size:16px;line-height:1.5;color:#302843;word-wrap:break-word">
+<p style="margin:0 0 24px;font: bold 26px Georgia,serif;color:#302843">Planora<span style="color:#aa7179">.</span></p>
+<h1 style="margin:0 0 16px;font:normal 30px/1.2 Georgia,serif">${escapeHtml(heading)}</h1>
+${paragraphs.map(p => `<p style="margin:0 0 14px">${escapeHtml(p)}</p>`).join('')}
+${rows ? `<table aria-label="Event details" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #eadedc;font-size:15px;line-height:1.5">${rows}</table>` : ''}
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding:18px 0 24px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#302843" style="border-radius:8px;mso-padding-alt:12px 22px">
+<a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 22px;color:#ffffff;text-decoration:none;font-weight:bold">${escapeHtml(action)}</a>
+</td></tr></table></td></tr></table>
+<p style="margin:0;padding-top:14px;border-top:1px solid #eadedc;font-size:13px;color:#625769">${escapeHtml(footer)}</p>
+</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
+  return { subject, text, html };
 }
-export function rsvpEmail(event, response, url, invitationUrl) {
-  // Event date/time are a local wall clock, not UTC. Keep the explicit IANA zone.
-  const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(
-    new Date(`${event.date}T12:00:00Z`),
-  );
-  const status = {
-    going: "You're on the guest list",
-    maybe: 'Your Maybe response is recorded',
-    declined: 'Your Not Going response is recorded',
-  }[response.status];
-  const details = [
-    `Hi ${response.name},`,
-    `${status} for ${event.title}.`,
-    `${date} at ${event.time} (${event.timezone || 'Asia/Phnom_Penh'}).`,
-    `Location: ${event.location}`,
-  ];
-  if (response.status === 'going') details.push(`Guests: ${response.guestCount}`);
-  const mail = frame(`RSVP confirmation: ${event.title}`, details, url, 'View your RSVP');
-  mail.text += `\n\nView event invitation: ${invitationUrl}`;
-  mail.html = mail.html.replace('</div>', () =>
-    `<p><a href="${escapeHtml(invitationUrl)}">View event invitation</a></p></div>`);
-  return mail;
+
+export function resetEmail(url) {
+  const heading = 'Reset your Planora password';
+  return message({ subject: heading, heading, url, action: 'Reset password',
+    paragraphs: ['We received a request to reset your Planora password.',
+      'This link expires in 20 minutes and can be used only once.'],
+    footer: 'If you didn’t request a password reset, you can ignore this email.' });
+}
+
+const responses = {
+  going: ['Going', "You're on the guest list! We look forward to celebrating with you."],
+  maybe: ['Maybe', 'Thanks for letting us know. We hope you can join us!'],
+  declined: ['Not going', "Thank you for responding. We'll miss you!"],
+};
+
+export function rsvpEmail(event, response, url) {
+  // These fields already represent local wall time. Do not convert to the server's timezone.
+  const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'UTC' })
+    .format(new Date(event.date + 'T12:00:00Z'));
+  const [hour, minute] = event.time.split(':');
+  const clock = `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? 'AM' : 'PM'}`;
+  const [attendance, confirmation] = responses[response.status];
+  const details = [['Event', event.title], ['Date', date],
+    ['Time', event.timezone ? `${clock} (${event.timezone})` : clock],
+    ['Location', event.location], ['Response', attendance]];
+  if (response.status === 'going') details.push(['Guests', response.guestCount]);
+  return message({ subject: 'Your RSVP confirmation — ' + event.title.replace(/[\r\n]+/g, ' '),
+    heading: 'Your RSVP is confirmed', paragraphs: ['Hi ' + response.name + ',', confirmation],
+    details, url, action: 'View your RSVP', footer: 'Sent by Planora on behalf of your event organizer.' });
 }
