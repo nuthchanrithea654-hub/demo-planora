@@ -26,7 +26,7 @@ export default function HeroMockup() {
               templateId: 'petal',
             }}
           />
-          <div className="device-cta">You’re on the guest list ✳</div>
+          <div className="device-cta">You’re on the guest list</div>
         </div>
         <div className="device-home" />
       </div>
@@ -38,7 +38,6 @@ export default function HeroMockup() {
           </div>
           <div className="confirmation-art">
             <Heart size={35} />
-            <span>✳</span>
           </div>
           <p className="eyebrow">A DATE TO LOOK FORWARD TO</p>
           <h3>

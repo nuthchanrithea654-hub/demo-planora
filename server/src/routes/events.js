@@ -1,8 +1,11 @@
+import { emailService, emailConfigured, appLink } from '../services/email.js';
+import { rsvpEmail } from '../email/templates.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
-import { randomUUID } from 'node:crypto';
-import { Event, RSVP, Task, Notification } from '../models/index.js';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+const confirmationHash = (token) => createHash('sha256').update(token).digest('hex');
+import { Event, RSVP, Task, Notification, CoverUpload } from '../models/index.js';
 import { eventInput, rsvpInput, taskInput, parse } from '../validators/index.js';
 import { authentication, idParam, fail } from '../middleware/auth.js';
 const owned = async (req, id = req.params.id) => {
@@ -10,6 +13,22 @@ const owned = async (req, id = req.params.id) => {
   if (!event) throw fail(404, 'Event not found.');
   return event;
 };
+async function coverData(req, data) {
+  if (!data.coverImageId) return { ...data, coverImageId: null };
+  const upload = await CoverUpload.findOneAndUpdate(
+    {
+      _id: data.coverImageId,
+      organizerId: req.userId,
+      deleting: { $ne: true },
+      url: data.coverImage,
+    },
+    { $set: { lastUsedAt: new Date() } },
+    { new: true },
+  );
+  if (!upload || !upload.url || upload.url !== data.coverImage)
+    throw fail(400, 'Choose an uploaded image owned by your account.');
+  return data;
+}
 export function eventRoutes(config) {
   const router = Router();
   router.use(authentication(config));
@@ -20,14 +39,14 @@ export function eventRoutes(config) {
     }),
   );
   router.post('/', async (req, res) => {
-    const data = parse(eventInput, req.body);
+    const data = await coverData(req, parse(eventInput, req.body));
     res
       .status(201)
       .json({ data: await Event.create({ ...data, organizerId: req.userId, slug: randomUUID() }) });
   });
   router.get('/:id', async (req, res) => res.json({ data: await owned(req) }));
   router.patch('/:id', async (req, res) => {
-    const data = parse(eventInput, req.body);
+    const data = await coverData(req, parse(eventInput, req.body));
     const event = await Event.findOneAndUpdate(
       { _id: req.params.id, organizerId: req.userId, attending: { $lte: data.capacity } },
       { $set: data },
@@ -88,8 +107,12 @@ export function taskRoutes(config) {
   });
   return router;
 }
-export function publicRoutes() {
+export function publicRoutes(config = {}) {
   const router = Router();
+  router.use('/rsvp/confirmation', (_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  });
   router.use(
     rateLimit({
       windowMs: 60000,
@@ -99,7 +122,22 @@ export function publicRoutes() {
       message: { error: 'Too many requests. Please try again shortly.' },
     }),
   );
-  const projection = '-organizerId -attending';
+  const projection = '-organizerId -attending -coverImageId';
+  router.post('/rsvp/confirmation', async (req, res) => {
+    const token = req.body?.token;
+    const unavailable = () => fail(404, 'This confirmation link is invalid or has expired.');
+    if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) throw unavailable();
+    const response = await RSVP.findOne({
+      confirmationHash: confirmationHash(token),
+      confirmationExpiresAt: { $gt: new Date() },
+    }).select('eventId name status guestCount').lean();
+    if (!response) throw unavailable();
+    const event = await Event.findOne({ _id: response.eventId, published: true })
+      .select('title slug date time timezone location -_id').lean();
+    if (!event) throw unavailable();
+    const { name, status, guestCount } = response;
+    res.json({ data: { name, status, guestCount, event } });
+  });
   router.get('/events/:slug', async (req, res) => {
     const event = await Event.findOne({ slug: req.params.slug, published: true }).select(
       projection,
@@ -107,59 +145,110 @@ export function publicRoutes() {
     if (!event) throw fail(404, 'Invitation not found.');
     res.json({ data: event });
   });
-  router.post('/events/:slug/rsvps', async (req, res) => {
-    const input = parse(rsvpInput, req.body);
-    let response;
-    await mongoose.connection.transaction(async (session) => {
-      const event = await Event.findOne({ slug: req.params.slug, published: true }).session(
-        session,
-      );
-      if (!event) throw fail(404, 'Invitation not found.');
-      if (event.rsvpDeadline && new Date(event.rsvpDeadline) < new Date())
-        throw fail(409, 'The RSVP deadline has passed.');
-      // A duplicate cannot overwrite another guest's response using only their email address.
-      const duplicate = await RSVP.findOne({ eventId: event._id, email: input.email }).session(
-        session,
-      );
-      if (duplicate)
-        throw fail(
-          409,
-          'A response for this email already exists. Please contact the organizer to change it.',
+  router.post(
+    '/events/:slug/rsvps',
+    rateLimit({
+      windowMs: 3600000,
+      limit: 10,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { error: 'RSVP limit reached. Please try again later.' },
+    }),
+    async (req, res) => {
+      const input = parse(rsvpInput, req.body);
+      const token = randomBytes(32).toString('hex');
+      let response;
+      let confirmedEvent;
+      await mongoose.connection.transaction(async (session) => {
+        const event = await Event.findOne({ slug: req.params.slug, published: true }).session(
+          session,
         );
-      const count =
-        input.status === 'going' ? (event.rsvpSettings.guestCount ? input.guestCount : 1) : 0;
-      if (input.status === 'going' && count < 1) throw fail(400, 'At least one guest is required.');
-      const updated = await Event.updateOne(
-        { _id: event._id, published: true, attending: { $lte: event.capacity - count } },
-        { $inc: { attending: count } },
-        { session },
-      );
-      if (!updated.matchedCount) throw fail(409, 'There are not enough spaces remaining.');
-      [response] = await RSVP.create(
-        [
-          {
-            ...input,
-            eventId: event._id,
-            guestCount: count,
-            dietary: event.rsvpSettings.dietary ? input.dietary : '',
-            message: event.rsvpSettings.message ? input.message : '',
-          },
-        ],
-        { session },
-      );
-      await Notification.create(
-        [
-          {
-            organizerId: event.organizerId,
-            eventId: event._id,
-            message: `${input.name} responded ${input.status} for ${event.title}${count ? ` (${count} guests)` : ''}.`,
-          },
-        ],
-        { session },
-      );
-    });
-    res.status(201).json({ data: { id: response.id, status: response.status } });
-  });
+        if (!event) throw fail(404, 'Invitation not found.');
+        confirmedEvent = event;
+        if (event.rsvpDeadline && new Date(event.rsvpDeadline) < new Date())
+          throw fail(409, 'The RSVP deadline has passed.');
+        // A duplicate cannot overwrite another guest's response using only their email address.
+        const duplicate = await RSVP.findOne({ eventId: event._id, email: input.email }).session(
+          session,
+        );
+        if (duplicate)
+          throw fail(
+            409,
+            'A response for this email already exists. Please contact the organizer to change it.',
+          );
+        const count =
+          input.status === 'going' ? (event.rsvpSettings.guestCount ? input.guestCount : 1) : 0;
+        if (input.status === 'going' && count < 1)
+          throw fail(400, 'At least one guest is required.');
+        const updated = await Event.updateOne(
+          { _id: event._id, published: true, attending: { $lte: event.capacity - count } },
+          { $inc: { attending: count } },
+          { session },
+        );
+        if (!updated.matchedCount) throw fail(409, 'There are not enough spaces remaining.');
+        [response] = await RSVP.create(
+          [
+            {
+              ...input,
+              confirmationHash: confirmationHash(token),
+              confirmationExpiresAt: new Date(Date.now() + 90 * 86400000),
+              emailStatus: emailConfigured(config) ? 'pending' : 'unavailable',
+              eventId: event._id,
+              guestCount: count,
+              dietary: event.rsvpSettings.dietary ? input.dietary : '',
+              message: event.rsvpSettings.message ? input.message : '',
+            },
+          ],
+          { session },
+        );
+        await Notification.create(
+          [
+            {
+              organizerId: event.organizerId,
+              eventId: event._id,
+              message: `${input.name} responded ${input.status} for ${event.title}${count ? ` (${count} guests)` : ''}.`,
+            },
+          ],
+          { session },
+        );
+      });
+      let email = { status: 'unavailable' };
+      if (emailConfigured(config)) {
+        email = { status: 'failed' };
+        try {
+          email = await emailService(config).send(
+            input.email,
+            rsvpEmail(
+              confirmedEvent,
+              response,
+              appLink(config, '/rsvp/confirmation#' + token),
+              appLink(config, '/invite/' + encodeURIComponent(confirmedEvent.slug)),
+            ),
+            'rsvp/' + response.id,
+          );
+          if (email.status !== 'accepted')
+            console.error(JSON.stringify({ operation: 'rsvp-email', requestId: req.requestId,
+              status: email.status, reason: email.reason }));
+          await RSVP.updateOne(
+            { _id: response._id },
+            { $set: { emailStatus: email.status, emailProviderId: email.providerId || '' } },
+          );
+        } catch {
+          // Persistence/notification transaction is already committed. Keep pending if status storage failed.
+          console.error(
+            JSON.stringify({
+              operation: 'rsvp-email',
+              responseId: response.id,
+              status: email.status,
+            }),
+          );
+        }
+      }
+      res
+        .status(201)
+        .json({ data: { id: response.id, status: response.status, emailStatus: email.status } });
+    },
+  );
   return router;
 }
 export function notificationRoutes(config) {

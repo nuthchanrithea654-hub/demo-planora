@@ -17,11 +17,16 @@ export async function api(path, { signal, retry = true, ...options } = {}) {
       credentials: 'include',
       signal: controller.signal,
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': options.body instanceof Blob ? options.body.type : 'application/json',
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...options.headers,
       },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.body === undefined
+          ? undefined
+          : options.body instanceof Blob
+            ? options.body
+            : JSON.stringify(options.body),
     });
     if (response.status === 401 && retry && !path.startsWith('/auth/')) {
       refreshPromise ??= api('/auth/refresh', { method: 'POST', retry: false })
@@ -40,6 +45,7 @@ export async function api(path, { signal, retry = true, ...options } = {}) {
     if (!response.ok)
       throw Object.assign(new Error(result.error || 'Request failed. Please try again.'), {
         status: response.status,
+        retryAfter: response.headers.get('Retry-After'),
       });
     return result.data;
   } catch (error) {

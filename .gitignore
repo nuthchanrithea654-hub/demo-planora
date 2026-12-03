@@ -6,6 +6,7 @@ node_modules/
 .env.*
 !.env.example
 !.env.*.example
+.env.local
 
 # Build artifacts
 dist/
@@ -21,3 +22,6 @@ test-results/
 
 # System files
 .DS_Store
+
+# Python virtual environments
+.venv/

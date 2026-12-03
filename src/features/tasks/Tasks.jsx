@@ -1,3 +1,4 @@
+import SignatureStar from '../../components/SignatureStar';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CheckSquare, Plus, Trash2 } from 'lucide-react';
@@ -31,7 +32,11 @@ export default function Tasks() {
           <div>
             <p className="eyebrow">THE LITTLE THINGS ADD UP</p>
             <h1>
-              Planning checklist<span className="heading-spark"> ✳</span>
+              Planning checklist
+              <span className="heading-spark">
+                {' '}
+                <SignatureStar />
+              </span>
             </h1>
             <p className="muted">A calmer way to get everything ready.</p>
           </div>

@@ -12,6 +12,11 @@ export const credentials = z.object({
     .refine((v) => Buffer.byteLength(v, 'utf8') <= 72, 'Password must be at most 72 UTF-8 bytes'),
 });
 export const registration = credentials.extend({ name: text(80) });
+export const forgotPasswordInput = credentials.pick({ email: true });
+export const resetPasswordInput = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/),
+  password: credentials.shape.password,
+});
 export const eventInput = z.object({
   title: text(80),
   description: z.string().max(600).default(''),
@@ -41,6 +46,10 @@ export const eventInput = z.object({
       z.url().refine((v) => v.startsWith('https://'), 'Use an HTTPS cover URL'),
     ])
     .default(''),
+  coverImageId: z
+    .union([z.literal(''), z.string().regex(/^[a-f0-9]{24}$/i)])
+    .nullable()
+    .optional(),
   published: z.boolean(),
   rsvpDeadline: z.union([z.literal(''), z.iso.datetime()]).default(''),
   rsvpSettings: z.object({ guestCount: z.boolean(), dietary: z.boolean(), message: z.boolean() }),

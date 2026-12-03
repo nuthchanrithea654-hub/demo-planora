@@ -964,10 +964,6 @@ a:focus-visible {
   border-radius: 50% 50% 0 0 !important;
   transform: rotate(0deg) !important;
 }
-.cover-soft > i {
-  filter: blur(14px);
-  border-radius: 50% !important;
-}
 .cover-graphic > i {
   border-radius: 3px !important;
   transform: rotate(28deg) !important;
@@ -1287,15 +1283,6 @@ a:focus-visible {
 }
 .cta-inner .btn {
   z-index: 2;
-}
-.cta-sparkle {
-  position: absolute;
-  font-size: 240px;
-  line-height: 1;
-  top: -80px;
-  right: 230px;
-  color: #ffffff0b;
-  pointer-events: none;
 }
 .site-footer {
   background: #272239;
@@ -1789,10 +1776,12 @@ a:focus-visible {
   color: #b69365;
 }
 .upload-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   border: 1px dashed #d7cbd0;
   padding: 16px;
   border-radius: 8px;
@@ -2581,6 +2570,9 @@ a:focus-visible {
   max-width: 1050px;
   align-items: start;
 }
+.invitation-details-layout {
+  max-width: 590px;
+}
 .invite-page-overline {
   display: flex;
   gap: 8px;
@@ -3248,9 +3240,6 @@ a:focus-visible {
     align-items: start;
     flex-direction: column;
     padding: 55px 0;
-  }
-  .cta-sparkle {
-    right: 0;
   }
   .footer-inner {
     gap: 18px;
@@ -4629,4 +4618,257 @@ section[id],
     text-overflow: ellipsis;
     font-size: 11px;
   }
+}
+
+/* Responsive hero proportions and accessible navigation transitions. */
+.hero-heading-line {
+  display: block;
+}
+@media (min-width: 901px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+    min-height: 600px;
+  }
+  .hero-copy {
+    padding: 0 0 26px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(56px, 5.8vw, 88px);
+    letter-spacing: -0.065em;
+  }
+  .dual-phones {
+    height: clamp(530px, 41vw, 620px);
+  }
+  .device {
+    width: clamp(210px, 18.5vw, 280px);
+    height: clamp(425px, 36vw, 545px);
+  }
+  .device-invite {
+    left: 5%;
+  }
+  .device-rsvp {
+    right: 3%;
+  }
+}
+.attendance-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.attendance-fieldset legend {
+  margin-bottom: 12px;
+}
+.attendance-choices label {
+  min-height: 48px;
+}
+.attendance-choices input[type='radio'] {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 18px;
+}
+.attendance-choices label:focus-within {
+  outline: 2px solid #ab7682;
+  outline-offset: 2px;
+}
+.mobile-menu-shell {
+  display: none;
+}
+.menu-button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+}
+.menu-bar {
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition:
+    transform 240ms ease,
+    opacity 180ms ease;
+}
+.menu-button.is-open .menu-bar:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+.menu-button.is-open .menu-bar:nth-child(2) {
+  opacity: 0;
+}
+.menu-button.is-open .menu-bar:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+@media (max-width: 1024px) {
+  .mobile-menu-shell {
+    display: block;
+    position: absolute;
+    inset: 100% 0 auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition:
+      opacity 240ms ease,
+      transform 240ms ease,
+      visibility 240ms;
+  }
+  .mobile-menu-shell.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .mobile-menu-shell .mobile-menu {
+    position: relative;
+    inset: auto;
+    max-height: calc(100dvh - 78px);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-menu a,
+  .mobile-menu button {
+    min-height: 44px;
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) {
+  .hero-grid {
+    min-height: 0;
+  }
+  .hero-heading-line {
+    white-space: nowrap;
+  }
+  .hero-copy h1 {
+    font-size: clamp(39px, 7.9vw, 67px);
+  }
+  .hero-mini-note {
+    align-items: flex-start;
+    line-height: 1.6;
+  }
+  .hero-decoration-two {
+    width: 220px;
+    height: 220px;
+    right: -110px;
+    top: 0;
+  }
+  .dual-phones {
+    width: min(100%, 490px);
+  }
+  .device-invite {
+    left: 8%;
+  }
+  .device-rsvp {
+    right: 8%;
+  }
+}
+@media (max-width: 480px) {
+  .hero-copy h1 {
+    font-size: clamp(38px, 10.1vw, 48px);
+  }
+  .dual-phones {
+    width: min(100%, 350px);
+    height: 410px;
+  }
+  .device-invite {
+    left: 8%;
+  }
+  .device-rsvp {
+    right: 8%;
+  }
+  .footer-bottom {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-shell,
+  .menu-bar {
+    transition: none;
+  }
+}
+
+.signature-star {
+  display: inline-block;
+  vertical-align: -0.08em;
+  flex-shrink: 0;
+}
+.bloom-artwork {
+  width: 100%;
+  height: 100%;
+  display: block;
+  color: var(--invite-accent);
+}
+.contact-layout {
+  max-width: 1120px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(28px, 5vw, 72px);
+}
+.contact-layout > .detail-box {
+  padding: clamp(22px, 3vw, 32px);
+}
+.contact-layout form {
+  gap: 15px;
+}
+.contact-layout textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cover-upload-preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.upload-panel .field {
+  width: 100%;
+  min-width: 0;
+}
+.recovery-card {
+  max-width: 480px;
+  margin-inline: auto;
+}
+.recovery-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.builder-fields[hidden] {
+  display: none;
+}
+.upload-panel .btn,
+.upload-panel .reset-image {
+  min-height: 44px;
+  width: 100%;
+}
+.upload-heading small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.upload-heading svg {
+  flex-shrink: 0;
+}
+.builder-action-row {
+  flex-wrap: wrap;
 }

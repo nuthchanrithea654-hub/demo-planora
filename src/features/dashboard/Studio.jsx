@@ -1,3 +1,4 @@
+import SignatureStar from '../../components/SignatureStar';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -40,7 +41,10 @@ export default function Studio() {
           <div>
             <p className="eyebrow">YOUR CREATIVE SPACE</p>
             <h1>
-              Hello, planner <span className="heading-spark">✳</span>
+              Hello, planner{' '}
+              <span className="heading-spark">
+                <SignatureStar />
+              </span>
             </h1>
             <p className="muted">Here's what's happening with your gatherings.</p>
           </div>
@@ -142,13 +146,15 @@ export default function Studio() {
                     style={{ background: t.bg, color: t.ink }}
                   >
                     <span className="studio-cover-symbol">
-                      {t.pattern === 'petal'
-                        ? '✿'
-                        : t.pattern === 'confetti'
-                          ? '✳'
-                          : t.pattern === 'editorial'
-                            ? '◒'
-                            : '✦'}
+                      {t.pattern === 'petal' ? (
+                        '✿'
+                      ) : t.pattern === 'confetti' ? (
+                        <SignatureStar />
+                      ) : t.pattern === 'editorial' ? (
+                        '◒'
+                      ) : (
+                        '✦'
+                      )}
                     </span>
                     <span>{event.title}</span>
                     <span className="studio-cover-arrow">
@@ -202,7 +208,9 @@ export default function Studio() {
         )}
         {!connected && (
           <div className="workspace-note">
-            <span>✳</span>
+            <span>
+              <SignatureStar />
+            </span>
             <div>
               <strong>Browser-based demonstration</strong>
               <p>

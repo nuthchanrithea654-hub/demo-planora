@@ -35,7 +35,8 @@ export default function Contact() {
           </h1>
           <p className="muted">Have a question or an idea for Planora? We’d love to hear it.</p>
           <p>
-            <Mail size={18} /> {import.meta.env.VITE_CONTACT_EMAIL || 'Contact email : planora@gmail.com'}
+            <Mail size={18} />{' '}
+            {import.meta.env.VITE_CONTACT_EMAIL || 'Contact email : planora168@gmail.com'}
           </p>
           <p>
             <Phone size={18} />{' '}
@@ -85,7 +86,7 @@ export default function Contact() {
                 Message
                 <textarea
                   required
-                  rows={6}
+                  rows={4}
                   maxLength={4000}
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}

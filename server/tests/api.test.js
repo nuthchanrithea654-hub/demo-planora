@@ -1,4 +1,4 @@
-import { test, afterEach, mock } from 'node:test';
+import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
@@ -14,6 +14,7 @@ const authorization=`Bearer ${token}`;
 const event={_id:id,id,organizerId:owner,slug:'party',title:'Party',category:'Birthday',description:'Cake',date:'2027-01-01',time:'18:00',timezone:'Asia/Phnom_Penh',location:'Garden',host:'Alex',capacity:2,attending:0,templateId:'confetti',accentColor:'#e66d56',published:true,rsvpSettings:{guestCount:true,dietary:false,message:true}};
 const response={name:'John',email:'john@example.com',status:'going',guestCount:2};
 const query=value=>({session:()=>Promise.resolve(value),select:()=>Promise.resolve(value)});
+beforeEach(() => mock.method(User, 'findById', () => ({ select: async () => ({ _id: owner, authVersion: 0 }) })));
 afterEach(()=>mock.restoreAll());
 test('startup rejects missing or weak secrets',()=>{assert.throws(()=>configuration({}),/MONGODB_URI/);assert.throws(()=>configuration({MONGODB_URI:'mongo',CLIENT_URL:config.origin,JWT_ACCESS_SECRET:'short',JWT_REFRESH_SECRET:'long'}),/32/);});
 test('registration rejects invalid emails and short passwords',()=>{assert.throws(()=>parse(registration,{name:'A',email:'bad',password:'short'}));assert.equal(parse(registration,{name:'Alex',email:'A@example.com',password:'secure-password'}).email,'a@example.com');});

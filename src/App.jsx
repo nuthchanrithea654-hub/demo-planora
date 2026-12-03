@@ -9,11 +9,13 @@ const Builder = lazy(() => import('./features/events/pages/Builder'));
 const Studio = lazy(() => import('./features/dashboard/Studio'));
 const EventDetail = lazy(() => import('./features/events/pages/EventDetail'));
 const Invitation = lazy(() => import('./features/rsvp/Invitation'));
+const Confirmation = lazy(() => import('./features/rsvp/Confirmation'));
 const Calendar = lazy(() => import('./features/calendar/Calendar'));
 const Tasks = lazy(() => import('./features/tasks/Tasks'));
 const Features = lazy(() => import('./features/marketing/Features'));
 const Contact = lazy(() => import('./features/contact/Contact'));
 const AuthPage = lazy(() => import('./features/auth/AuthPage'));
+const PasswordRecovery = lazy(() => import('./features/auth/PasswordRecovery'));
 function NavigationEffects() {
   const location = useLocation();
   const navigation = useNavigationType();
@@ -116,6 +118,8 @@ export default function App() {
             <Route path="/templates" element={<Templates />} />
             <Route path="/features" element={<Features />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/forgot-password" element={<PasswordRecovery key="forgot" />} />
+            <Route path="/reset-password" element={<PasswordRecovery key="reset" reset />} />
             <Route path="/login" element={<AuthPage />} />
             <Route path="/register" element={<AuthPage register />} />
             <Route path="/create" element={protect(<Builder />)} />
@@ -123,6 +127,7 @@ export default function App() {
             <Route path="/studio/events/:id" element={protect(<EventDetail />)} />
             <Route path="/studio/events/:id/edit" element={protect(<Builder />)} />
             <Route path="/invite/:slug" element={<Invitation />} />
+            <Route path="/rsvp/confirmation" element={<Confirmation />} />
             <Route path="/calendar" element={protect(<Calendar />)} />
             <Route path="/tasks" element={protect(<Tasks />)} />
             <Route

@@ -1,3 +1,4 @@
+import { passwordRecovery } from './passwordRecovery.js';
 import { isAllowedOrigin } from '../middleware/origins.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -40,6 +41,7 @@ export function authRoutes(config) {
         {
           userId: user._id,
           tokenHash: hash(refresh),
+          authVersion: user.authVersion || 0,
           expiresAt: new Date(Date.now() + 7 * 86400000),
         },
       ],
@@ -48,7 +50,7 @@ export function authRoutes(config) {
     res.cookie('planora_refresh', refresh, cookie);
     return {
       user: { id: String(user._id), name: user.name, email: user.email },
-      accessToken: jwt.sign({}, config.accessSecret, {
+      accessToken: jwt.sign({ version: user.authVersion || 0 }, config.accessSecret, {
         ...options,
         subject: String(user._id),
         expiresIn: '15m',
@@ -61,6 +63,7 @@ export function authRoutes(config) {
       return res.status(403).json({ error: 'Request origin is not allowed.' });
     next();
   });
+  passwordRecovery(router, config);
   router.post('/register', async (req, res) => {
     const data = parse(registration, req.body);
     const passwordHash = await bcrypt.hash(data.password, 12);
@@ -103,7 +106,8 @@ export function authRoutes(config) {
       );
       if (!old) throw fail(401, 'Session expired. Please sign in.');
       const user = await User.findById(payload.sub).session(session);
-      if (!user) throw fail(401, 'Session expired.');
+      if (!user || (old.authVersion || 0) !== (user.authVersion || 0))
+        throw fail(401, 'Session expired.');
       response = await issue(user, res, session);
     });
     res.json({ data: response });

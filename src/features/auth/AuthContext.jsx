@@ -16,13 +16,15 @@ export function AuthProvider({ children }) {
       if (error.status === 401) return null;
       throw error;
     });
-    bootstrap
+    const pending = bootstrap;
+    pending
       .then((data) => {
+        if (bootstrap !== pending) return;
         if (data) setAccessToken(data.accessToken);
         if (alive) setUser(data?.user || null);
       })
       .catch((e) => {
-        if (alive) setError(e.message);
+        if (alive && bootstrap === pending) setError(e.message);
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -40,12 +42,16 @@ export function AuthProvider({ children }) {
   };
   const logout = async () => {
     await api('/auth/logout', { method: 'POST' });
+    clearSession();
+  };
+  const clearSession = () => {
     setAccessToken(null);
     setUser(null);
-    bootstrap = null;
+    setError('');
+    bootstrap = Promise.resolve(null);
   };
   return (
-    <AuthContext.Provider value={{ user, loading, error, authenticate, logout }}>
+    <AuthContext.Provider value={{ user, loading, error, authenticate, logout, clearSession }}>
       {children}
     </AuthContext.Provider>
   );

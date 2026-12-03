@@ -1,3 +1,5 @@
+import CoverImageField from '../../../components/CoverImageField';
+import SignatureStar from '../../../components/SignatureStar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -5,7 +7,6 @@ import {
   ArrowRight,
   Check,
   CircleHelp,
-  ImagePlus,
   LoaderCircle,
   Monitor,
   Smartphone,
@@ -32,6 +33,7 @@ const base = {
   accentColor: '#a56c6e',
   coverStyle: 'default',
   coverImage: '',
+  coverImageId: '',
   published: false,
   rsvpSettings: { guestCount: true, dietary: false, message: true },
 };
@@ -67,19 +69,23 @@ export default function Builder() {
   useEffect(() => {
     if (!id) {
       try {
-        localStorage.setItem('planora:draft', JSON.stringify(form));
+        localStorage.setItem('planora:draft', JSON.stringify({ ...form, coverPreview: undefined }));
       } catch {}
     }
   }, [form, id]);
   const [previewMode, setPreviewMode] = useState('desktop');
   const [tab, setTab] = useState('details');
   const [error, setError] = useState('');
-  const [imageError, setImageError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const submitting = useRef(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const [busy, setBusy] = useState(false);
-  const fileRef = useRef(null);
   const theme = useMemo(() => findTemplate(form.templateId), [form.templateId]);
 
-  const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const set = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
+  };
   const chooseTemplate = (id) => {
     const next = findTemplate(id);
     setForm((prev) => ({
@@ -94,46 +100,69 @@ export default function Builder() {
       ...prev,
       rsvpSettings: { ...prev.rsvpSettings, [key]: !prev.rsvpSettings[key] },
     }));
-  const onImageSelected = (e) => {
-    setImageError('');
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setImageError('Please choose an image file.');
-      return;
+  const validateDetails = () => {
+    const errors = {};
+    for (const key of ['title', 'date', 'time', 'location', 'host']) {
+      if (!String(form[key] || '').trim()) errors[key] = 'This field is required.';
     }
-    if (file.size > 600 * 1024) {
-      setImageError('For this browser-storage demo, choose an image under 600 KB.');
-      return;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.time)) errors.time = 'Enter a valid time.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(Date.parse(form.date)))
+      errors.date = 'Enter a valid date.';
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: form.timezone });
+      if (!form.timezone) throw new Error();
+    } catch {
+      errors.timezone = 'Enter a valid time zone, such as Asia/Phnom_Penh.';
     }
-    const reader = new FileReader();
-    reader.onload = () => set('coverImage', typeof reader.result === 'string' ? reader.result : '');
-    reader.onerror = () => setImageError('The image could not be read. Please try another.');
-    reader.readAsDataURL(file);
+    if (
+      !Number.isInteger(Number(form.capacity)) ||
+      Number(form.capacity) < 1 ||
+      Number(form.capacity) > 100000
+    )
+      errors.capacity = 'Enter a capacity between 1 and 100,000.';
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      setTab('details');
+      setError('Please check the highlighted event details.');
+      return false;
+    }
+    setError('');
+    return true;
+  };
+  const next = () => {
+    if (!busy && !uploadBusy && validateDetails()) setTab('design');
   };
   const save = async (published) => {
-    if (busy) return;
+    if (submitting.current || uploadBusy) return;
     if (id && !existing) {
       setError('This event is not available. Return to your studio.');
       return;
     }
-    if (!form.title.trim() || !form.date || !form.time || !form.location.trim()) {
-      setError('Please complete the event name, date, time, and location before saving.');
+    if (!validateDetails()) return;
+    if (form.coverImage) {
+      try {
+        if (new URL(form.coverImage).protocol !== 'https:') throw new Error();
+      } catch {
+        setError('Use a valid HTTPS cover image URL.');
+        setTab('design');
+        return;
+      }
+    }
+    if (form.rsvpDeadline && Number.isNaN(Date.parse(form.rsvpDeadline))) {
+      setError('Enter a valid RSVP deadline.');
       setTab('details');
       return;
     }
-    if (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1) {
-      setError('Capacity must be at least 1.');
-      return;
-    }
+    submitting.current = true;
     setError('');
     setBusy(true);
     const data = {
       ...form,
+      coverPreview: undefined,
       title: form.title.trim(),
       location: form.location.trim(),
       capacity: Number(form.capacity),
-      published,
+      published: existing?.published || published,
     };
     try {
       if (existing) {
@@ -146,10 +175,17 @@ export default function Builder() {
       try {
         localStorage.removeItem('planora:draft');
       } catch {}
-      notify(published ? 'Your event is published.' : 'Draft saved.');
+      notify(
+        existing?.published
+          ? 'Event updated.'
+          : published
+            ? 'Your event is published.'
+            : 'Draft saved.',
+      );
     } catch (error) {
       setError(error.message);
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -177,6 +213,7 @@ export default function Builder() {
             <button
               type="button"
               className={tab === 'details' ? 'tab-active' : ''}
+              disabled={busy || uploadBusy}
               onClick={() => setTab('details')}
             >
               01 · Details
@@ -184,16 +221,10 @@ export default function Builder() {
             <button
               type="button"
               className={tab === 'design' ? 'tab-active' : ''}
-              onClick={() => setTab('design')}
+              disabled={busy || uploadBusy}
+              onClick={next}
             >
               02 · Design
-            </button>
-            <button
-              type="button"
-              className={tab === 'rsvp' ? 'tab-active' : ''}
-              onClick={() => setTab('rsvp')}
-            >
-              03 · RSVP
             </button>
           </div>
           {tab === 'details' && (
@@ -207,9 +238,17 @@ export default function Builder() {
                 <input
                   maxLength={80}
                   value={form.title}
+                  aria-label="Event name"
+                  aria-invalid={!!fieldErrors.title}
+                  aria-describedby={fieldErrors.title ? 'title-error' : undefined}
                   onChange={(e) => set('title', e.target.value)}
                   placeholder="e.g. A Night in Bloom"
                 />
+                {fieldErrors.title && (
+                  <small id="title-error" className="inline-error">
+                    {fieldErrors.title}
+                  </small>
+                )}
               </label>
               <label className="field">
                 Description{' '}
@@ -227,16 +266,32 @@ export default function Builder() {
                   <input
                     type="date"
                     value={form.date}
+                    aria-label="Date"
+                    aria-invalid={!!fieldErrors.date}
+                    aria-describedby={fieldErrors.date ? 'date-error' : undefined}
                     onChange={(e) => set('date', e.target.value)}
                   />
+                  {fieldErrors.date && (
+                    <small id="date-error" className="inline-error">
+                      {fieldErrors.date}
+                    </small>
+                  )}
                 </label>
                 <label className="field">
                   Start time{' '}
                   <input
                     type="time"
                     value={form.time}
+                    aria-label="Start time"
+                    aria-invalid={!!fieldErrors.time}
+                    aria-describedby={fieldErrors.time ? 'time-error' : undefined}
                     onChange={(e) => set('time', e.target.value)}
                   />
+                  {fieldErrors.time && (
+                    <small id="time-error" className="inline-error">
+                      {fieldErrors.time}
+                    </small>
+                  )}
                 </label>
               </div>
               <label className="field">
@@ -244,9 +299,17 @@ export default function Builder() {
                 <input
                   required
                   value={form.timezone}
+                  aria-label="Time zone"
+                  aria-invalid={!!fieldErrors.timezone}
+                  aria-describedby={fieldErrors.timezone ? 'timezone-error' : undefined}
                   onChange={(e) => set('timezone', e.target.value)}
                   placeholder="Asia/Phnom_Penh"
                 />
+                {fieldErrors.timezone && (
+                  <small id="timezone-error" className="inline-error">
+                    {fieldErrors.timezone}
+                  </small>
+                )}
               </label>
               <label className="field">
                 RSVP deadline (UTC, optional)
@@ -262,10 +325,18 @@ export default function Builder() {
                 Location{' '}
                 <input
                   value={form.location}
+                  aria-label="Location"
+                  aria-invalid={!!fieldErrors.location}
+                  aria-describedby={fieldErrors.location ? 'location-error' : undefined}
                   maxLength={120}
                   onChange={(e) => set('location', e.target.value)}
                   placeholder="Venue, city, or online"
                 />
+                {fieldErrors.location && (
+                  <small id="location-error" className="inline-error">
+                    {fieldErrors.location}
+                  </small>
+                )}
               </label>
               <div className="field-two">
                 <label className="field">
@@ -283,22 +354,38 @@ export default function Builder() {
                     min="1"
                     max="100000"
                     value={form.capacity}
+                    aria-label="Guest capacity"
+                    aria-invalid={!!fieldErrors.capacity}
+                    aria-describedby={fieldErrors.capacity ? 'capacity-error' : undefined}
                     onChange={(e) => set('capacity', e.target.value)}
                   />
+                  {fieldErrors.capacity && (
+                    <small id="capacity-error" className="inline-error">
+                      {fieldErrors.capacity}
+                    </small>
+                  )}
                 </label>
               </div>
               <label className="field">
                 Hosted by{' '}
                 <input
                   value={form.host}
+                  aria-label="Hosted by"
+                  aria-invalid={!!fieldErrors.host}
+                  aria-describedby={fieldErrors.host ? 'host-error' : undefined}
                   maxLength={80}
                   onChange={(e) => set('host', e.target.value)}
                 />
+                {fieldErrors.host && (
+                  <small id="host-error" className="inline-error">
+                    {fieldErrors.host}
+                  </small>
+                )}
               </label>
             </div>
           )}
-          {tab === 'design' && (
-            <div className="builder-fields">
+          {
+            <div className="builder-fields" hidden={tab !== 'design'}>
               <div className="field-title">
                 <h2>Give it character</h2>
                 <p>Choose the mood, cover design, and finishing touches.</p>
@@ -352,13 +439,21 @@ export default function Builder() {
                     type="button"
                     onClick={() => {
                       set('coverStyle', c);
-                      set('coverImage', '');
+                      setForm((prev) => ({ ...prev, coverImage: '', coverImageId: '' }));
                     }}
                     className={`cover-choice cover-choice-${c} ${form.coverStyle === c && !form.coverImage ? 'selected' : ''}`}
                     key={c}
                   >
                     <span>
-                      {c === 'default' ? '✳' : c === 'arches' ? '◒' : c === 'soft' ? '✿' : '✦'}
+                      {c === 'default' ? (
+                        <SignatureStar />
+                      ) : c === 'arches' ? (
+                        '◒'
+                      ) : c === 'soft' ? (
+                        '✿'
+                      ) : (
+                        '✦'
+                      )}
                     </span>
                     <small>
                       {c === 'default'
@@ -372,54 +467,15 @@ export default function Builder() {
                   </button>
                 ))}
               </div>
-              {connected ? (
-                <label className="field">
-                  Cover image URL (HTTPS)
-                  <input
-                    type="url"
-                    value={form.coverImage}
-                    onChange={(e) => set('coverImage', e.target.value)}
-                    placeholder="https://your-image-host/cover.webp"
-                  />
-                </label>
-              ) : (
-                <div className="upload-panel">
-                  <div className="upload-heading">
-                    <ImagePlus size={20} />
-                    <span>
-                      <strong>Or bring your own cover</strong>
-                      <small>JPG, PNG, or WebP · Under 600 KB</small>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-small"
-                    onClick={() => fileRef.current?.click()}
-                  >
-                    Choose image
-                  </button>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    hidden
-                    onChange={onImageSelected}
-                  />
-                </div>
-              )}
-              {form.coverImage && (
-                <button className="reset-image" type="button" onClick={() => set('coverImage', '')}>
-                  Remove uploaded cover
-                </button>
-              )}
-              {imageError && (
-                <p className="inline-error" role="alert">
-                  {imageError}
-                </p>
-              )}
+              <CoverImageField
+                value={form.coverImage}
+                onChange={(image) => setForm((prev) => ({ ...prev, ...image }))}
+                onBusyChange={setUploadBusy}
+                onPreviewChange={(url) => set('coverPreview', url)}
+              />
             </div>
-          )}
-          {tab === 'rsvp' && (
+          }
+          {tab === 'design' && (
             <div className="builder-fields">
               <div className="field-title">
                 <h2>Make responding easy</h2>
@@ -480,22 +536,40 @@ export default function Builder() {
               </p>
             )}
             <div className="builder-action-row">
+              {tab !== 'details' && (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={busy || uploadBusy}
+                  onClick={() => setTab('details')}
+                >
+                  Back → Event details
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={busy}
+                disabled={busy || uploadBusy}
                 onClick={() => save(false)}
               >
-                {busy ? <LoaderCircle className="spin" size={16} /> : null} Save draft
+                {busy ? <LoaderCircle className="spin" size={16} /> : null}{' '}
+                {existing?.published ? 'Save changes' : 'Save draft'}
               </button>
               <button
                 type="button"
                 className="btn btn-dark"
-                disabled={busy}
-                onClick={() => save(true)}
+                disabled={busy || uploadBusy}
+                onClick={tab === 'details' ? next : () => save(true)}
               >
                 {busy ? <LoaderCircle className="spin" size={16} /> : null}
-                {existing ? 'Save & publish' : 'Publish event'} <ArrowRight size={16} />
+                {tab === 'details'
+                  ? 'Next: Customize design'
+                  : busy
+                    ? 'Saving…'
+                    : existing?.published
+                      ? 'Update event'
+                      : 'Publish event'}{' '}
+                <ArrowRight size={16} />
               </button>
             </div>
           </div>
@@ -523,7 +597,10 @@ export default function Builder() {
             </div>
           </div>
           <div className={`preview-stage ${previewMode === 'mobile' ? 'preview-mobile' : ''}`}>
-            <InvitationDesign onRsvp={() => setTab('rsvp')} event={form} />
+            <InvitationDesign
+              onRsvp={next}
+              event={{ ...form, coverImage: form.coverPreview || form.coverImage }}
+            />
           </div>
           <p className="preview-caption">
             A preview of the page your guests will see. Your changes appear as you type.

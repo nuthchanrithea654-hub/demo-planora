@@ -92,6 +92,11 @@ export default function AuthPage({ register = false }) {
               />
               <small>Use 12–72 characters.</small>
             </label>
+            {!register && (
+              <Link className="text-link underline-link" to="/forgot-password">
+                Forgot password?
+              </Link>
+            )}
             {error && (
               <p className="inline-error" role="alert">
                 {error}

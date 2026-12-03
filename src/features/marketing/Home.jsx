@@ -52,7 +52,9 @@ export default function Home() {
                 <span className="eyebrow-line" /> THOUGHTFUL EVENTS START HERE
               </p>
               <h1>
-                Make room for <em>moments</em> worth remembering<span className="h1-period">.</span>
+                <span className="hero-heading-line">Make room for</span>
+                <span className="hero-heading-line"><em>moments</em> worth</span>
+                <span className="hero-heading-line">remembering<span className="h1-period">.</span></span>
               </h1>
               <p className="hero-lead">
                 Create beautiful invitations, bring your people together, and keep every little
@@ -232,7 +234,6 @@ export default function Home() {
             <Link to="/create" className="btn btn-white">
               Start planning free <ArrowRight size={18} />
             </Link>
-            <div className="cta-sparkle">✳</div>
           </div>
         </section>
       </main>

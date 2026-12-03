@@ -1,3 +1,4 @@
+import SignatureStar from '../../components/SignatureStar';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CalendarDays, Plus } from 'lucide-react';
@@ -36,7 +37,11 @@ export default function Calendar() {
           <div>
             <p className="eyebrow">ALL THE IMPORTANT DATES</p>
             <h1>
-              Your calendar<span className="heading-spark"> ✳</span>
+              Your calendar
+              <span className="heading-spark">
+                {' '}
+                <SignatureStar />
+              </span>
             </h1>
             <p className="muted">Keep a little room for everything wonderful.</p>
           </div>

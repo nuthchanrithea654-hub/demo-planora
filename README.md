@@ -31,20 +31,20 @@ Vite is fixed to port **5173** with `strictPort: true`; it fails if the port is 
 
 ## Required configuration
 
-| Location | Variable | Purpose |
-|---|---|---|
-| .env.local | VITE_API_BASE_URL | `/api` for the Vite development proxy; omit to use browser demo |
-| .env.local | VITE_APP_NAME | Public app name reserved for deployment configuration |
-| .env.local | VITE_CONTACT_EMAIL / VITE_CONTACT_PHONE | Optional real public contact details; otherwise clearly labeled coming soon |
-| server/.env | MONGODB_URI | MongoDB Atlas connection string |
-| server/.env | CLIENT_URL | Exact frontend origin, e.g. `http://localhost:5173` |
-| server/.env | JWT_ACCESS_SECRET | Unique random secret, minimum 32 characters |
-| server/.env | JWT_REFRESH_SECRET | Different random secret, minimum 32 characters |
-| server/.env | DEV_CLIENT_ORIGINS | Optional comma-separated exact LAN origins, development only |
-| .env.local | DEV_HOST | `127.0.0.1` by default; `0.0.0.0` opts in to LAN |
-| .env.local | DEV_API_TARGET | Vite proxy target, defaults to `http://127.0.0.1:5050` |
-| server/.env | PORT | Defaults to 5050 |
-| server/.env | NODE_ENV | `development` locally, `production` on HTTPS |
+| Location    | Variable                                | Purpose                                                                     |
+| ----------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| .env.local  | VITE_API_BASE_URL                       | `/api` for the Vite development proxy; omit to use browser demo             |
+| .env.local  | VITE_APP_NAME                           | Public app name reserved for deployment configuration                       |
+| .env.local  | VITE_CONTACT_EMAIL / VITE_CONTACT_PHONE | Optional real public contact details; otherwise clearly labeled coming soon |
+| server/.env | MONGODB_URI                             | MongoDB Atlas connection string                                             |
+| server/.env | CLIENT_URL                              | Exact frontend origin, e.g. `http://localhost:5173`                         |
+| server/.env | JWT_ACCESS_SECRET                       | Unique random secret, minimum 32 characters                                 |
+| server/.env | JWT_REFRESH_SECRET                      | Different random secret, minimum 32 characters                              |
+| server/.env | DEV_CLIENT_ORIGINS                      | Optional comma-separated exact LAN origins, development only                |
+| .env.local  | DEV_HOST                                | `127.0.0.1` by default; `0.0.0.0` opts in to LAN                            |
+| .env.local  | DEV_API_TARGET                          | Vite proxy target, defaults to `http://127.0.0.1:5050`                      |
+| server/.env | PORT                                    | Defaults to 5050                                                            |
+| server/.env | NODE_ENV                                | `development` locally, `production` on HTTPS                                |
 
 Never put database credentials or JWT secrets into VITE variables. All real environment files are ignored by Git. Tokens expire after 15 minutes / seven days; those lifetimes are fixed in the auth module.
 
@@ -59,6 +59,35 @@ Organizer: `/studio`, `/create`, `/studio/events/:id`, `/studio/events/:id/edit`
 Register, choose a template, set event details and timezone, customize the invitation, then publish and copy the invitation URL. Guests can choose Going, Maybe or Not Going without signing in. MongoDB stores their response and creates a persistent notification for the event owner. The organizer workspace polls every 20 seconds without overlapping poll cycles. Notifications can be marked read/unread. Duplicate emails return an explicit conflict; guests contact the organizer to correct a reply. Capacity reservation, RSVP and notification writes share one transaction.
 
 The frontend keeps access tokens in memory. Refresh tokens are hashed server-side and transmitted only in HttpOnly cookies with rotation and revocation. Passwords use bcrypt. Every organizer operation checks ownership. Contact messages are stored privately; there is no public retrieval route and no configured email delivery.
+
+## Gmail SMTP and password recovery
+
+The shared backend mail service supports Gmail SMTP through Nodemailer for reset links and RSVP confirmations. No custom domain is needed. Enable Google 2-Step Verification and create an **App Password** for Planora; never use your normal Gmail password. Organization restrictions or Advanced Protection may prevent App Password creation. See [Google's instructions](https://support.google.com/accounts/answer/185833).
+
+Set these in the ignored backend environment locally and separately in **Render's backend environment**:
+
+```dotenv
+EMAIL_PROVIDER=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your-email@gmail.com
+SMTP_APP_PASSWORD=your-16-letter-google-app-password
+EMAIL_FROM=Planora <your-email@gmail.com>
+PUBLIC_APP_URL=http://localhost:5173
+```
+
+Replace the descriptive App Password placeholder with the real 16-letter Google-generated value; display spaces are accepted. `EMAIL_FROM` must match the authenticated Gmail account. On Render use **`PUBLIC_APP_URL=https://demo-planora.vercel.app`** and **`CLIENT_URL=https://demo-planora.vercel.app`**, with `NODE_ENV=production`. Preserve existing MongoDB/JWT variables. Origins must have no trailing slash or path. Keep frontend `VITE_API_BASE_URL=/api` with the existing Vercel rewrite; never put SMTP credentials in frontend variables. Apply environment changes and restart services manually. See [server/.env.example](server/.env.example).
+
+**Render Free blocks outbound SMTP on ports 465 and 587.** Gmail SMTP requires a paid Render instance permitting outbound 465. Switching to 587 will not bypass this block. See [Render's SMTP policy](https://render.com/articles/can-i-send-email-over-smtp-from-render). The service uses implicit TLS on 465, certificate verification, TLS 1.2 minimum, connection/greeting/socket timeouts, and a five-second total send deadline. Only confirmed recipient acceptance returns `accepted`; that still does not prove inbox delivery.
+
+Run `node --env-file=server/.env server/scripts/verify-smtp.js` locally, or `node server/scripts/verify-smtp.js` in a Render shell, to check actual host connectivity and authentication without sending email. Then request a reset for a test account, confirm inbox receipt, change its password, and verify **new password succeeds and old password fails**. Reuse must fail; a separate link must fail after 20 minutes. Submit an RSVP for an address you control and confirm it arrives once.
+
+Resend remains optional for compatibility: `EMAIL_PROVIDER=resend`, `EMAIL_PROVIDER_API_KEY`, and a verified-domain `EMAIL_FROM`. If `EMAIL_PROVIDER` is absent, existing Resend setups keep working. There is no automatic fallback or resend. SMTP has no provider idempotency guarantee; stable Message-IDs are for correlation. Existing transactional RSVP uniqueness prevents duplicate submissions from sending twice. A send timeout can be ambiguous; check delivery before manually requesting another email.
+
+The reset route retains bcrypt and existing password rules, hashed expiring single-use tokens, refresh-session deletion, and JWT version invalidation. It awaits transaction commit with majority acknowledgement. The frontend clears revoked auth state after success. See the [recovery report](docs/password-recovery.md) for the deployed-build mismatch and investigation limits.
+
+`npm test` includes an actual isolated local MongoDB replica set via `mongodb-memory-server`; first use may download a test binary. It never reads the Atlas URI. Tests register a disposable user, compare persisted hashes and old/new logins, and verify expiry/reuse/concurrency, session revocation, and RSVP failures/duplicates. Email transport is mocked. Focused browser regressions run against one existing Vite server with `PLAYWRIGHT_CHANNEL=chrome npm run test:browser -- tests/browser/password-recovery.spec.js`.
 
 ## Structure
 
@@ -105,8 +134,61 @@ Configure a single API process with the current in-memory rate limiter. Review t
 
 ## Limits and remaining work
 
-No deployment, Atlas credentials, live concurrency test, email verification/recovery, mail delivery, object-storage upload service or admin contact inbox is included. Connected image covers use external HTTPS URLs. Local data is preserved without automatic upload to any account; existing demo events must be recreated in connected mode to share them. Large organizations need pagination/batched dashboard requests. Native confirmation remains for event deletion. Guest response editing with authenticated response tokens is future work.
+No deployment, live Atlas acceptance pass, verified real inbox delivery, or admin contact inbox is included. Password recovery and provider integrations require backend credentials and appropriate hosting. Local data is preserved without automatic upload to any account; existing demo events must be recreated in connected mode to share them. Large organizations need pagination/batched dashboard requests. Native confirmation remains for event deletion. Guest response editing with authenticated response tokens is future work.
 
 This is an implemented and tested frontend/API slice of the larger brief; no unsupported claim of 90% overall completion or production readiness is made.
 
 Further detail: [Architecture](docs/architecture.md), [API contract](docs/api.md), [Testing checklist](docs/testing-checklist.md).
+
+## Cloudinary cover photos
+
+Cover uploads use the existing authenticated Express API and MongoDB event data.
+The backend uses the official Cloudinary Node SDK for signed, public image uploads;
+no unsigned upload preset or browser-side storage credentials are needed. See
+[Cloudinary's Node upload documentation](https://cloudinary.com/documentation/node_image_and_video_upload).
+
+Set **all three** values from the same Cloudinary product environment in the
+ignored `server/.env` locally:
+
+```dotenv
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+```
+
+For Render, open the **existing backend service → Environment**, add these exact
+three variables, save, and manually restart/redeploy that backend when ready.
+Use a key authorized for signed image uploads and deletion. Do not replace existing
+MongoDB/JWT/email settings. Keep the existing Vercel `/api` rewrite and
+`VITE_API_BASE_URL` configuration; never add the Cloudinary secret to Vercel's
+frontend environment or any `VITE_` variable. No credentials are committed here.
+Cloudinary uses outbound HTTPS, and no permanent files are stored on Render.
+
+Choose a JPG, PNG or WebP up to 5 MiB in Customize design. The photo appears
+immediately while the backend validates, strips metadata, resizes to a maximum of
+2400 × 2400 and encodes WebP. The SDK streams those bytes to Cloudinary. The returned
+public HTTPS URL and owned upload identifier are saved with the event when you
+save a draft or publish. The public invitation API returns the URL to guests
+without requiring organizer authentication, cookies or local storage. Uploading
+and switching steps never publish an event; publishing never uploads a second time.
+
+Replacement creates a new asset. Removal clears the event reference when saved;
+neither operation deletes a photo still used by another saved draft or event.
+The existing cleanup job waits 24 hours and checks references by both identifier
+and URL before deleting unused assets. Schedule
+`node server/scripts/cleanup-images.js` as a Render cron job with the same server
+configuration (locally use `node --env-file=server/.env server/scripts/cleanup-images.js`).
+Unsaved browser drafts older than the grace period may need their image reselected
+if cleanup has removed an unused asset. Save a server draft to keep it referenced.
+
+With missing credentials, upload returns HTTP 503 with a configuration explanation.
+Credential/permission rejection, provider throttling, corrupt files, oversized
+files and unsupported formats have safe, helpful responses. Server logs include
+request IDs and failure categories, never Cloudinary credentials or provider bodies.
+
+Acceptance after configuring Render: sign in, upload a real photo, confirm HTTP
+201 and a `https://res.cloudinary.com/` URL, save/publish, then open the invitation
+in a private browser and on a second device. Refresh, replace and remove the photo,
+and confirm RSVP still works. Automated tests mock Cloudinary; they cannot prove
+real cloud delivery or second-device image retrieval. Live upload remains
+unverified until credentials are configured and this acceptance pass is performed.

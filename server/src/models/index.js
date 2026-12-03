@@ -19,6 +19,9 @@ export const User = model(
       name: String,
       email: { type: String, unique: true, required: true },
       passwordHash: { type: String, select: false },
+      authVersion: { type: Number, default: 0 },
+      resetTokenHash: { type: String, select: false, index: true },
+      resetExpiresAt: { type: Date, select: false },
     },
     options,
   ),
@@ -29,6 +32,7 @@ export const Session = model(
     {
       userId: ref,
       tokenHash: { type: String, unique: true },
+      authVersion: { type: Number, default: 0 },
       expiresAt: { type: Date, index: { expires: 0 } },
     },
     options,
@@ -54,6 +58,7 @@ export const Event = model(
       accentColor: String,
       coverStyle: String,
       coverImage: String,
+      coverImageId: { type: Schema.Types.ObjectId, ref: 'CoverUpload' },
       published: Boolean,
       rsvpDeadline: String,
       rsvpSettings: { guestCount: Boolean, dietary: Boolean, message: Boolean },
@@ -68,6 +73,14 @@ const rsvpSchema = new Schema(
     email: String,
     status: { type: String, enum: ['going', 'maybe', 'declined'] },
     guestCount: Number,
+    confirmationHash: { type: String, select: false, unique: true, sparse: true },
+    confirmationExpiresAt: { type: Date, select: false },
+    emailStatus: {
+      type: String,
+      enum: ['pending', 'accepted', 'failed', 'unavailable'],
+      default: 'unavailable',
+    },
+    emailProviderId: String,
     dietary: String,
     message: String,
   },
@@ -89,4 +102,19 @@ export const Notification = model(
 export const Contact = model(
   'Contact',
   new Schema({ name: String, email: String, subject: String, message: String }, options),
+);
+
+// Retain pending/orphan records until storage cleanup succeeds; never TTL-delete identifiers.
+export const CoverUpload = model(
+  'CoverUpload',
+  new Schema(
+    {
+      organizerId: ref,
+      publicId: { type: String, unique: true },
+      url: String,
+      lastUsedAt: { type: Date, default: Date.now },
+      deleting: { type: Boolean, default: false },
+    },
+    options,
+  ),
 );

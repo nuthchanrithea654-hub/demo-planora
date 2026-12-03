@@ -1,3 +1,4 @@
+import BloomArtwork from './BloomArtwork';
 import { CalendarDays, MapPin, ArrowUpRight } from 'lucide-react';
 import { findTemplate } from '../data/templates';
 import { formatDate, timeLabel } from '../utils/format';
@@ -6,6 +7,7 @@ export default function InvitationDesign({
   event,
   compact = false,
   showButton = true,
+  showHost = false,
   onRsvp,
   decorative = true,
 }) {
@@ -30,15 +32,19 @@ export default function InvitationDesign({
         }
         aria-hidden="true"
       >
-        {!event.coverImage && decorative && (
-          <>
-            <i />
-            <i />
-            <i />
-            <i />
-            <span className="invite-art-sun" />
-          </>
-        )}
+        {!event.coverImage &&
+          decorative &&
+          (event.coverStyle === 'soft' ? (
+            <BloomArtwork />
+          ) : (
+            <>
+              <i />
+              <i />
+              <i />
+              <i />
+              <span className="invite-art-sun" />
+            </>
+          ))}
       </div>
       <div className="invite-content">
         <p className="invite-kicker">{theme.kicker}</p>
@@ -58,6 +64,7 @@ export default function InvitationDesign({
           <MapPin size={compact ? 14 : 17} />
           <span>{event.location || 'Your favorite place'}</span>
         </div>
+        {showHost && event.host && <p>Hosted by {event.host}</p>}
         {showButton && (
           <button type="button" className="invite-button" onClick={onRsvp}>
             Kindly RSVP <ArrowUpRight size={16} />

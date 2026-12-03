@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
+import { User } from '../models/index.js';
 import mongoose from 'mongoose';
 export function authentication(config) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     try {
       const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
       const data = jwt.verify(token, config.accessSecret, {
@@ -9,6 +10,9 @@ export function authentication(config) {
         issuer: 'planora',
         audience: 'planora-client',
       });
+      const user = await User.findById(data.sub).select('authVersion');
+      if (!user || (data.version || 0) !== (user.authVersion || 0))
+        return res.status(401).json({ error: 'Session expired. Please sign in.' });
       req.userId = data.sub;
       next();
     } catch {

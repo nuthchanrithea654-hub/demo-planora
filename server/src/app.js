@@ -1,3 +1,4 @@
+import { uploadRoutes } from './routes/uploads.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -34,6 +35,7 @@ export function createApp(config) {
     cors({
       origin: (origin, callback) => callback(null, isAllowedOrigin(config, origin)),
       credentials: true,
+      exposedHeaders: ['Retry-After'],
     }),
   );
   app.use(express.json({ limit: '64kb' }));
@@ -52,7 +54,8 @@ export function createApp(config) {
   app.use('/api/auth', authRoutes(config));
   app.use('/api/events', eventRoutes(config));
   app.use('/api/tasks', taskRoutes(config));
-  app.use('/api/public', publicRoutes());
+  app.use('/api/public', publicRoutes(config));
+  app.use('/api/uploads', uploadRoutes(config));
   app.use('/api/notifications', notificationRoutes(config));
   app.post(
     '/api/contact',
@@ -66,11 +69,9 @@ export function createApp(config) {
     async (req, res) => {
       const data = parse(contactInput, req.body);
       await Contact.create(data);
-      res
-        .status(201)
-        .json({
-          data: { message: 'Your message has been saved. Thank you for getting in touch.' },
-        });
+      res.status(201).json({
+        data: { message: 'Your message has been saved. Thank you for getting in touch.' },
+      });
     },
   );
   app.use((req, res) => res.status(404).json({ error: 'Endpoint not found.' }));
@@ -79,16 +80,16 @@ export function createApp(config) {
     const status = error.status || (error.code === 11000 ? 409 : 500);
     if (status >= 500)
       console.error(JSON.stringify({ requestId: req.requestId, error: error.name }));
-    res
-      .status(status)
-      .json({
-        error:
-          status >= 500
+    res.status(status).json({
+      error:
+        error.type === 'entity.too.large' && req.originalUrl.split('?')[0] === '/api/uploads'
+          ? 'Choose an image up to 5 MB.'
+          : status >= 500
             ? 'Something went wrong. Please try again.'
             : error.code === 11000
               ? 'This response already exists.'
               : error.message,
-      });
+    });
   });
   return app;
 }

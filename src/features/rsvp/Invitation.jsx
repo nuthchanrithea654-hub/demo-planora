@@ -1,14 +1,17 @@
 import { useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, CheckCircle2, Heart, LoaderCircle, Sparkles } from 'lucide-react';
 import InvitationDesign from '../../components/InvitationDesign';
 import { useEvents } from '../../context/EventContext';
 import { connected } from '../../services/apiClient';
+import { attendance } from './confirmationCopy';
 import { usePublicEvent } from '../../hooks/usePublicEvent';
 import { PageLoader, ErrorState } from '../../components/feedback/Feedback';
 
 export default function Invitation() {
   const { slug } = useParams();
+  const [params] = useSearchParams();
+  const detailsOnly = params.get('view') === 'details';
   const { events, rsvps, submitRsvp } = useEvents();
   const remote = usePublicEvent(slug);
   const event = connected ? remote.event : events.find((e) => e.slug === slug && e.published);
@@ -51,6 +54,10 @@ export default function Invitation() {
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
+    if (!connected && existingResponse) {
+      setError('A response already exists. Contact the organizer to change it.');
+      return;
+    }
     const email = values.email.trim();
     const name = values.name.trim();
     if (!name || !/^\S+@\S+\.\S+$/.test(email)) {
@@ -74,7 +81,7 @@ export default function Invitation() {
     setError('');
     setBusy(true);
     try {
-      await submitRsvp({
+      const saved = await submitRsvp({
         ...values,
         name,
         email,
@@ -82,7 +89,7 @@ export default function Invitation() {
         slug: event.slug,
         guestCount: total,
       });
-      setFinished(true);
+      setFinished(saved?.status || values.status);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -91,21 +98,22 @@ export default function Invitation() {
   };
   return (
     <main className="public-invitation">
-      <div className="container invitation-layout">
+      <div className={detailsOnly ? 'container invitation-details-layout' : 'container invitation-layout'}>
         <div className="invitation-main">
           <div className="invite-page-overline">
             <Sparkles size={17} /> A LITTLE SOMETHING SPECIAL, MADE WITH PLANORA
           </div>
           <InvitationDesign
             event={event}
-            showButton={!finished}
+            showButton={!detailsOnly && !finished}
+            showHost={detailsOnly}
             onRsvp={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
           />
           <p className="public-attribution">
-            Created with <Link to="/">Planora ✳</Link>
+            Created with <Link to="/">Planora</Link>
           </p>
         </div>
-        <div className="rsvp-area" ref={formRef}>
+        {!detailsOnly && <div className="rsvp-area" ref={formRef}>
           {finished ? (
             <div className="rsvp-success">
               <div className="success-circle">
@@ -114,22 +122,8 @@ export default function Invitation() {
               <p className="eyebrow">RESPONSE RECEIVED</p>
               <h2>Thank you, {values.name.trim().split(' ')[0]}!</h2>
               <p>
-                {values.status === 'going'
-                  ? `We're so glad you can join ${event.title}.`
-                  : 'Thanks for letting the organizer know.'}
+                {attendance[finished].label} · {attendance[finished].message}
               </p>
-              {!connected && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setFinished(false);
-                    setError('');
-                  }}
-                >
-                  Update my response <ArrowRight size={16} />
-                </button>
-              )}
             </div>
           ) : (
             <div className="rsvp-panel">
@@ -163,38 +157,28 @@ export default function Invitation() {
                     placeholder="you@example.com"
                   />
                 </label>
-                <p className="field-label">Can you make it?</p>
-                <label className="field">
-                  <span>Maybe</span>
-                  <input
-                    type="radio"
-                    name="attendance"
-                    checked={values.status === 'maybe'}
-                    onChange={() => setValues({ ...values, status: 'maybe' })}
-                  />
-                </label>
-                <div className="attendance-choices">
-                  <label className={values.status === 'going' ? 'active' : ''}>
-                    <input
-                      type="radio"
-                      name="attendance"
-                      checked={values.status === 'going'}
-                      onChange={() => setValues({ ...values, status: 'going' })}
-                    />
-                    <span>Yes, I'll be there!</span>
-                    <Check size={17} />
-                  </label>
-                  <label className={values.status === 'declined' ? 'active' : ''}>
-                    <input
-                      type="radio"
-                      name="attendance"
-                      checked={values.status === 'declined'}
-                      onChange={() => setValues({ ...values, status: 'declined' })}
-                    />
-                    <span>Sorry, I can't make it</span>
-                    <Check size={17} />
-                  </label>
-                </div>
+                <fieldset className="attendance-fieldset">
+                  <legend className="field-label">Can you make it?</legend>
+                  <div className="attendance-choices">
+                    {[
+                      ['going', "Yes, I'll be there!"],
+                      ['maybe', 'Maybe'],
+                      ['declined', "Sorry, I can't make it"],
+                    ].map(([status, label]) => (
+                      <label key={status} className={values.status === status ? 'active' : ''}>
+                        <input
+                          type="radio"
+                          name="attendance"
+                          value={status}
+                          checked={values.status === status}
+                          onChange={() => setValues({ ...values, status })}
+                        />
+                        <span>{label}</span>
+                        <Check size={17} aria-hidden="true" />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 {values.status === 'going' && event.rsvpSettings.guestCount && (
                   <label className="field">
                     How many people (including you)?{' '}
@@ -263,7 +247,7 @@ export default function Invitation() {
               </form>
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </main>
   );

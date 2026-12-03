@@ -47,3 +47,40 @@ The builder and public invitation reuse InvitationDesign, including timezone and
 The remote provider fetches per-event guest lists and tasks. Lists have protective caps (500 events, 5,000 replies per event, 1,000 tasks per event, 100 recent notifications); pagination, batching and unread totals beyond that window are future work. Polling failures keep the last good data. The API is single-process; a shared rate-limit store is needed before multi-instance scaling. Account recovery, email verification, authenticated guest response changes, organizer guest editing, admin contact inbox, file hosting and email notifications are not implemented. Browser drafts do not synchronize across accounts. A complex modal component was not added because no new modal workflow requires one; deletion retains the native accessible confirmation.
 
 Live MongoDB persistence, concurrent transaction stress and deployed HTTPS cookies remain unverified without Atlas credentials. This implementation should not be represented as 90% of the entire aspirational brief or as a deployed production service.
+
+## Cover photo storage
+
+`CoverImageField` and `Builder` retain the two-step editor and shared invitation
+state. Temporary object URLs only drive the immediate preview; drafts and event
+requests contain the persistent HTTPS URL and upload identifier, never file bytes
+or base64. The API client sends the selected File as raw bytes with its MIME type
+and the existing JWT/refresh behavior.
+
+`POST /api/uploads` authenticates before accepting up to 5 MiB of JPG/PNG/WebP.
+Sharp verifies actual decoded format, rejects animated/corrupt/excessive-pixel
+images, strips metadata and emits a bounded WebP. The image service passes explicit
+server-only credentials to Cloudinary SDK `upload_stream` with signed SHA-256
+requests, generated public IDs, public image delivery, no overwrite and an 8-second
+provider timeout. No global SDK configuration, unsigned preset, local upload
+directory or schema migration is needed.
+
+A pending `CoverUpload` record is created before sending bytes so ambiguous failures
+remain traceable for cleanup. A successful result must contain the requested
+identifier and a public Cloudinary HTTPS URL. Event writes verify asset ownership
+and URL equality. Public event reads expose the persisted image URL but omit the
+private upload identifier. Replacements/removals only change references on save;
+the existing cleanup script claims old unused records, checks all event references
+by URL and identifier, and uses SDK deletion with CDN invalidation. Saved drafts
+also count as references. Configure the cleanup script on a scheduled worker; it
+is not run automatically by the web process.
+
+The three `CLOUDINARY_*` values are backend-only; see the README for exact Render
+configuration. All absent means uploads are unavailable; partial configuration
+fails startup. Values are trimmed to avoid copied whitespace. Provider diagnostics
+expose only safe categories and HTTP status, while unexpected server failures
+remain sanitized. Credentials are never returned in API responses or frontend code.
+
+Cover regression tests mock the SDK and exercise real isolated MongoDB persistence
+for uploads in all three formats, server drafts, publication, independent anonymous
+invitation reads, RSVP, replacement and removal. Anonymous reads model separate
+clients but do not prove real CDN availability or physical-device delivery.

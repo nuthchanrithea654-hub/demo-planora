@@ -8,9 +8,7 @@ import {
   CalendarDays,
   CheckSquare,
   LayoutDashboard,
-  Menu,
   Sparkles,
-  X,
 } from 'lucide-react';
 
 export function Brand({ light = false }) {
@@ -49,7 +47,9 @@ export function Header() {
   }, []);
   useEffect(() => {
     if (!menuOpen) return;
-    menuRef.current?.querySelector('a')?.focus();
+    const focusTimer = window.setTimeout(() => {
+      menuRef.current?.querySelector('a')?.focus({ preventScroll: true });
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
     const close = (e) => {
       if (e.key === 'Escape') {
         setMenuOpen(false);
@@ -68,7 +68,10 @@ export function Header() {
       }
     };
     document.addEventListener('keydown', close);
-    return () => document.removeEventListener('keydown', close);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', close);
+    };
   }, [menuOpen]);
   useEffect(() => {
     setMenuOpen(false);
@@ -116,21 +119,26 @@ export function Header() {
           <button
             ref={toggleRef}
             aria-controls="mobile-navigation"
-            className="menu-button"
+            className={`menu-button ${menuOpen ? 'is-open' : ''}`} 
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
             aria-label="Toggle menu"
           >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            <span className="menu-bar" />
+            <span className="menu-bar" />
+            <span className="menu-bar" />
           </button>
         </div>
       </div>
-      {menuOpen && (
+      <div className={`mobile-menu-shell ${menuOpen ? 'is-open' : ''}`} inert={!menuOpen} aria-hidden={!menuOpen}>
         <nav
           ref={menuRef}
           id="mobile-navigation"
           className="mobile-menu"
           aria-label="Mobile navigation"
+          onClick={(event) => {
+            if (event.target.closest('a')) setMenuOpen(false);
+          }}
         >
           <Link to="/">Home</Link>
           <Link to="/templates">Explore templates</Link>
@@ -158,7 +166,7 @@ export function Header() {
           <Link to="/calendar">Calendar</Link>
           <Link to="/tasks">Tasks</Link>
         </nav>
-      )}
+      </div>
       {authError && (
         <p role="alert" className="notice">
           {authError}
